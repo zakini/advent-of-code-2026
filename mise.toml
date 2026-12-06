@@ -1,0 +1,12 @@
+[tools]
+rust = "stable"
+
+[tasks.solve]
+description = "Run a solution"
+usage = '''
+arg "<day_part>" help="Which day and part to solve"
+arg "<input_type>" help="Which input file to use" {
+    choices "example" "real"
+}
+'''
+run = "cargo run ${usage_day_part?} ${usage_input_type?}"
