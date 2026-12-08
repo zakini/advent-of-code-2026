@@ -1,5 +1,7 @@
 use std::{collections::HashMap, fs::File, io::{BufRead, BufReader, Lines}};
 
+use crate::puzzle_input::PuzzlePart;
+
 fn read_input(input_file_path: &str) -> Result<Lines<BufReader<File>>, String> {
     let Ok(input_file) = File::open(input_file_path) else {
         return Err(format!("Failed to load input file from {}", input_file_path));
@@ -8,7 +10,12 @@ fn read_input(input_file_path: &str) -> Result<Lines<BufReader<File>>, String> {
     Ok(BufReader::new(input_file).lines())
 }
 
-pub fn solve(input_file_path: &str) -> Result<i64, String> {
+pub fn solve(part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
+    match part {
+        PuzzlePart::Part1 => (),
+        PuzzlePart::Part2 => todo!()
+    }
+
     let lines = read_input(input_file_path)?;
 
     let mut id_counts: HashMap<i64, i64> = HashMap::new();
@@ -36,7 +43,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn it_calculates_answer_for_example_input_correctly() {
-        assert_eq!(solve("./data/day1/example.txt").expect("Failed to calculate solution"), 186276i64);
+    fn it_calculates_answer_for_part_1_with_example_input_correctly() {
+        assert_eq!(
+            solve(PuzzlePart::Part1, "./data/day1/example.txt")
+                .expect("Failed to calculate solution"),
+            186276i64
+        );
     }
 }
