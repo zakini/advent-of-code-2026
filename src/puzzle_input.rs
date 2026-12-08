@@ -13,26 +13,11 @@ impl fmt::Display for DayPart {
     }
 }
 
-pub enum InputType {
-    Example,
-    Real
-}
-
-impl fmt::Display for InputType {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let self_string = match self {
-            InputType::Example => "example",
-            InputType::Real => "real"
-        };
-        write!(f, "{}", self_string)
-    }
-}
-
 fn usage(args: &Vec<String>) -> String {
-    format!("{} day [example|real]", args[0])
+    format!("{} day input_file", args[0])
 }
 
-pub fn parse(args: &Vec<String>) -> Result<(DayPart, InputType), String> {
+pub fn parse(args: &Vec<String>) -> Result<(DayPart, &str), String> {
     if args.len() < 3 {
         return Err(usage(&args))
     }
@@ -42,11 +27,7 @@ pub fn parse(args: &Vec<String>) -> Result<(DayPart, InputType), String> {
         _ => return Err(String::from("Invalid day / part"))
     };
 
-    let input_type = match args[2].as_str() {
-        "example" => InputType::Example,
-        "real" => InputType::Real,
-        _ => return Err(String::from("Invalid input type"))
-    };
+    let input_file = args[2].as_str();
 
-    Ok((day, input_type))
+    Ok((day, input_file))
 }

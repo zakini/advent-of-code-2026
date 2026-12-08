@@ -5,8 +5,6 @@ rust = "stable"
 description = "Run a solution"
 usage = '''
 arg "<day_part>" help="Which day and part to solve"
-arg "<input_type>" help="Which input file to use" {
-    choices "example" "real"
-}
+arg "<input_file>" help="The input file to use"
 '''
-run = "cargo run ${usage_day_part?} ${usage_input_type?}"
+run = "cargo run ${usage_day_part?} ${usage_input_file?}"

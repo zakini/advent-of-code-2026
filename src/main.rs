@@ -5,7 +5,7 @@ mod puzzle_input;
 fn main() {
     let args: Vec<String> = env::args().collect();
 
-    let (day, input_type) = match puzzle_input::parse(&args) {
+    let (day, input_file) = match puzzle_input::parse(&args) {
         Ok(o) => o,
         Err(e) => {
             println!("{}", e);
@@ -13,5 +13,5 @@ fn main() {
         }
     };
 
-    println!("Running solution to {} with {} input", day, input_type)
+    println!("Running solution to {} with input from {}", day, input_file);
 }
