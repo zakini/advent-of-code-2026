@@ -32,6 +32,7 @@ fn usage(args: &Vec<String>) -> String {
     format!("{} day input_file", args[0])
 }
 
+// TODO implement a parse-able trait instead
 pub fn parse(args: &Vec<String>) -> Result<(PuzzleDay, PuzzlePart, &str), String> {
     if args.len() < 3 {
         return Err(usage(&args))
@@ -39,6 +40,7 @@ pub fn parse(args: &Vec<String>) -> Result<(PuzzleDay, PuzzlePart, &str), String
 
     let (day, part) = match args[1].as_str() {
         "day1-1" => (PuzzleDay::Day1, PuzzlePart::Part1),
+        "day1-2" => (PuzzleDay::Day1, PuzzlePart::Part2),
         _ => return Err(String::from("Invalid day / part"))
     };
 

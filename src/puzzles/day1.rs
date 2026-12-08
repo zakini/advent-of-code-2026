@@ -10,12 +10,8 @@ fn read_input(input_file_path: &str) -> Result<Lines<BufReader<File>>, String> {
     Ok(BufReader::new(input_file).lines())
 }
 
+// TODO implement a solve-able trait on PuzzleDay instead
 pub fn solve(part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
-    match part {
-        PuzzlePart::Part1 => (),
-        PuzzlePart::Part2 => todo!()
-    }
-
     let lines = read_input(input_file_path)?;
 
     let mut id_counts: HashMap<i64, i64> = HashMap::new();
@@ -33,7 +29,13 @@ pub fn solve(part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
     }
 
     let mut key_value_pairs: Vec<(i64, i64)> = id_counts.into_iter().collect();
-    key_value_pairs.sort_by(|(_, a), (_, b)| b.cmp(a));
+    key_value_pairs.sort_by(|(_, a), (_, b)| a.cmp(b));
+
+    match part {
+        PuzzlePart::Part1 => key_value_pairs.reverse(),
+        PuzzlePart::Part2 => ()
+    }
+
     let most_common_keys: Vec<i64> = key_value_pairs.iter().copied().map(|(k, _)| k).collect();
     return Ok(most_common_keys.iter().take(3).copied().fold(1, |acc, x| acc * x));
 }
@@ -48,6 +50,15 @@ mod tests {
             solve(PuzzlePart::Part1, "./data/day1/example.txt")
                 .expect("Failed to calculate solution"),
             186276i64
+        );
+    }
+
+    #[test]
+    fn it_calculates_answer_for_part_2_with_example_input_correctly() {
+        assert_eq!(
+            solve(PuzzlePart::Part2, "./data/day1/example.txt")
+                .expect("Failed to calculate solution"),
+            193050i64
         );
     }
 }
