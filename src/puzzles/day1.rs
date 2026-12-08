@@ -1,11 +1,15 @@
-use std::{collections::HashMap, fs::File, io::{BufRead, BufReader}};
+use std::{collections::HashMap, fs::File, io::{BufRead, BufReader, Lines}};
 
-pub fn solve(input_file_path: &str) -> Result<i64, String> {
+fn read_input(input_file_path: &str) -> Result<Lines<BufReader<File>>, String> {
     let Ok(input_file) = File::open(input_file_path) else {
         return Err(format!("Failed to load input file from {}", input_file_path));
     };
 
-    let lines = BufReader::new(input_file).lines();
+    Ok(BufReader::new(input_file).lines())
+}
+
+pub fn solve(input_file_path: &str) -> Result<i64, String> {
+    let lines = read_input(input_file_path)?;
 
     let mut id_counts: HashMap<i64, i64> = HashMap::new();
 
@@ -17,8 +21,8 @@ pub fn solve(input_file_path: &str) -> Result<i64, String> {
             return Err(format!("Failed to parse number on line {line_number}"))
         };
 
-        let count = id_counts.get(&num).unwrap_or(&0);
-        id_counts.insert(num, count + 1);
+        let count = id_counts.entry(num).or_insert(0);
+        *count += 1;
     }
 
     let mut key_value_pairs: Vec<(i64, i64)> = id_counts.into_iter().collect();
