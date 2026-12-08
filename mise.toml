@@ -8,3 +8,7 @@ arg "<day_part>" help="Which day and part to solve"
 arg "<input_file>" help="The input file to use"
 '''
 run = "cargo run ${usage_day_part?} ${usage_input_file?}"
+
+[tasks.test]
+description = "Test all solutions against example inputs"
+run = "cargo test"

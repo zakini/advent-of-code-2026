@@ -1,0 +1,38 @@
+use std::{collections::HashMap, fs::File, io::{BufRead, BufReader}};
+
+pub fn solve(input_file_path: &str) -> Result<i64, String> {
+    let Ok(input_file) = File::open(input_file_path) else {
+        return Err(format!("Failed to load input file from {}", input_file_path));
+    };
+
+    let lines = BufReader::new(input_file).lines();
+
+    let mut id_counts: HashMap<i64, i64> = HashMap::new();
+
+    let mut line_number = 0;
+    for line in lines.map_while(Result::ok) {
+        line_number += 1;
+
+        let Ok(num) = line.parse::<i64>() else {
+            return Err(format!("Failed to parse number on line {line_number}"))
+        };
+
+        let count = id_counts.get(&num).unwrap_or(&0);
+        id_counts.insert(num, count + 1);
+    }
+
+    let mut key_value_pairs: Vec<(i64, i64)> = id_counts.into_iter().collect();
+    key_value_pairs.sort_by(|(_, a), (_, b)| b.cmp(a));
+    let most_common_keys: Vec<i64> = key_value_pairs.iter().copied().map(|(k, _)| k).collect();
+    return Ok(most_common_keys.iter().take(3).copied().fold(1, |acc, x| acc * x));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn it_calculates_answer_for_example_input_correctly() {
+        assert_eq!(solve("./data/day1/example.txt").expect("Failed to calculate solution"), 186276i64);
+    }
+}
