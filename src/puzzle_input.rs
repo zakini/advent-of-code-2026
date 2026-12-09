@@ -1,12 +1,7 @@
-use std::fmt;
+use std::{fmt, str};
 
 pub enum PuzzleDay {
     Day1,
-}
-
-pub enum PuzzlePart {
-    Part1,
-    Part2
 }
 
 impl fmt::Display for PuzzleDay {
@@ -16,6 +11,22 @@ impl fmt::Display for PuzzleDay {
         };
         write!(f, "{}", self_string)
     }
+}
+
+impl str::FromStr for PuzzleDay {
+    type Err = String;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "day1" => Ok(PuzzleDay::Day1),
+            _ => Err(String::from("Invalid day"))
+        }
+    }
+}
+
+pub enum PuzzlePart {
+    Part1,
+    Part2
 }
 
 impl fmt::Display for PuzzlePart {
@@ -28,22 +39,34 @@ impl fmt::Display for PuzzlePart {
     }
 }
 
+impl str::FromStr for PuzzlePart {
+    type Err = String;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "1" => Ok(PuzzlePart::Part1),
+            "2" => Ok(PuzzlePart::Part2),
+            _ => Err(String::from("Invalid part"))
+        }
+    }
+}
+
 fn usage(args: &Vec<String>) -> String {
     format!("{} day input_file", args[0])
 }
 
-// TODO implement a parse-able trait instead
 pub fn parse(args: &Vec<String>) -> Result<(PuzzleDay, PuzzlePart, &str), String> {
     if args.len() < 3 {
-        return Err(usage(&args))
+        return Err(usage(args))
     }
 
-    let (day, part) = match args[1].as_str() {
-        "day1-1" => (PuzzleDay::Day1, PuzzlePart::Part1),
-        "day1-2" => (PuzzleDay::Day1, PuzzlePart::Part2),
-        _ => return Err(String::from("Invalid day / part"))
-    };
+    let day_part: Vec<&str> = args[1].split("-").collect();
+    if day_part.len() != 2 {
+        return Err(usage(args))
+    }
 
+    let day = day_part[0].parse::<PuzzleDay>()?;
+    let part = day_part[1].parse::<PuzzlePart>()?;
     let input_file = args[2].as_str();
 
     Ok((day, part, input_file))
