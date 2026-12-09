@@ -4,7 +4,7 @@ use crate::puzzle_input::PuzzlePart;
 
 fn read_input(input_file_path: &str) -> Result<Lines<BufReader<File>>, String> {
     let Ok(input_file) = File::open(input_file_path) else {
-        return Err(format!("Failed to load input file from {}", input_file_path));
+        return Err(format!("Failed to load input file from {input_file_path}"));
     };
 
     Ok(BufReader::new(input_file).lines())

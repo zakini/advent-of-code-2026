@@ -10,7 +10,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let (day, part, input_file_path) = puzzle_input::parse(&args)?;
 
-    println!("Running solution to {} with input from {}", day, input_file_path);
+    println!("Running solution to {day}, {part} with input from {input_file_path}");
 
     println!("Solution: {}", day.solve(part, input_file_path)?);
     Ok(())
