@@ -1,9 +1,11 @@
 mod puzzle_input;
 mod solve;
-mod puzzles { pub mod day1; }
+mod puzzles {
+    pub mod day1;
+}
 
-use std::{env, error::Error};
 use solve::Solve;
+use std::{env, error::Error};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = env::args().collect();

@@ -1,4 +1,8 @@
-use std::{collections::HashMap, fs::File, io::{BufRead, BufReader, Lines}};
+use std::{
+    collections::HashMap,
+    fs::File,
+    io::{BufRead, BufReader, Lines},
+};
 
 use crate::puzzle_input::PuzzlePart;
 
@@ -20,7 +24,7 @@ pub fn solve(part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
         line_number += 1;
 
         let Ok(num) = line.parse::<i64>() else {
-            return Err(format!("Failed to parse number on line {line_number}"))
+            return Err(format!("Failed to parse number on line {line_number}"));
         };
 
         let count = id_counts.entry(num).or_insert(0);
@@ -28,15 +32,15 @@ pub fn solve(part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
     }
 
     let mut key_value_pairs: Vec<(i64, i64)> = id_counts.into_iter().collect();
-    key_value_pairs.sort_by(|(_, a), (_, b)| a.cmp(b));
+    key_value_pairs.sort_by_key(|(_, a)| *a);
 
     match part {
         PuzzlePart::Part1 => key_value_pairs.reverse(),
-        PuzzlePart::Part2 => ()
+        PuzzlePart::Part2 => (),
     }
 
     let most_common_keys: Vec<i64> = key_value_pairs.iter().copied().map(|(k, _)| k).collect();
-    return Ok(most_common_keys.iter().take(3).copied().fold(1, |acc, x| acc * x));
+    Ok(most_common_keys.iter().take(3).copied().product::<i64>())
 }
 
 #[cfg(test)]
