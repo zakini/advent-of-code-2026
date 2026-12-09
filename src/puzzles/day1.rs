@@ -4,7 +4,7 @@ use std::{
     io::{BufRead, BufReader, Lines},
 };
 
-use crate::puzzle_input::PuzzlePart;
+use crate::{puzzle_input::PuzzlePart, solve::Solve};
 
 fn read_input(input_file_path: &str) -> Result<Lines<BufReader<File>>, String> {
     let Ok(input_file) = File::open(input_file_path) else {
@@ -14,33 +14,37 @@ fn read_input(input_file_path: &str) -> Result<Lines<BufReader<File>>, String> {
     Ok(BufReader::new(input_file).lines())
 }
 
-pub fn solve(part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
-    let lines = read_input(input_file_path)?;
+pub struct Day1 {}
 
-    let mut id_counts: HashMap<i64, i64> = HashMap::new();
+impl Solve for Day1 {
+    fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
+        let lines = read_input(input_file_path)?;
 
-    let mut line_number = 0;
-    for line in lines.map_while(Result::ok) {
-        line_number += 1;
+        let mut id_counts: HashMap<i64, i64> = HashMap::new();
 
-        let Ok(num) = line.parse::<i64>() else {
-            return Err(format!("Failed to parse number on line {line_number}"));
-        };
+        let mut line_number = 0;
+        for line in lines.map_while(Result::ok) {
+            line_number += 1;
 
-        let count = id_counts.entry(num).or_insert(0);
-        *count += 1;
+            let Ok(num) = line.parse::<i64>() else {
+                return Err(format!("Failed to parse number on line {line_number}"));
+            };
+
+            let count = id_counts.entry(num).or_insert(0);
+            *count += 1;
+        }
+
+        let mut key_value_pairs: Vec<(i64, i64)> = id_counts.into_iter().collect();
+        key_value_pairs.sort_by_key(|(_, a)| *a);
+
+        match part {
+            PuzzlePart::Part1 => key_value_pairs.reverse(),
+            PuzzlePart::Part2 => (),
+        }
+
+        let most_common_keys: Vec<i64> = key_value_pairs.iter().copied().map(|(k, _)| k).collect();
+        Ok(most_common_keys.iter().take(3).copied().product::<i64>())
     }
-
-    let mut key_value_pairs: Vec<(i64, i64)> = id_counts.into_iter().collect();
-    key_value_pairs.sort_by_key(|(_, a)| *a);
-
-    match part {
-        PuzzlePart::Part1 => key_value_pairs.reverse(),
-        PuzzlePart::Part2 => (),
-    }
-
-    let most_common_keys: Vec<i64> = key_value_pairs.iter().copied().map(|(k, _)| k).collect();
-    Ok(most_common_keys.iter().take(3).copied().product::<i64>())
 }
 
 #[cfg(test)]
@@ -50,7 +54,8 @@ mod tests {
     #[test]
     fn it_calculates_answer_for_part_1_with_example_input_correctly() {
         assert_eq!(
-            solve(PuzzlePart::Part1, "./data/day1/example.txt")
+            Day1 {}
+                .solve(PuzzlePart::Part1, "./data/day1/example.txt")
                 .expect("Failed to calculate solution"),
             186276i64
         );
@@ -59,7 +64,8 @@ mod tests {
     #[test]
     fn it_calculates_answer_for_part_2_with_example_input_correctly() {
         assert_eq!(
-            solve(PuzzlePart::Part2, "./data/day1/example.txt")
+            Day1 {}
+                .solve(PuzzlePart::Part2, "./data/day1/example.txt")
                 .expect("Failed to calculate solution"),
             193050i64
         );

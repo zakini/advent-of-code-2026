@@ -6,10 +6,10 @@ pub trait Solve {
 
 impl Solve for puzzle_input::PuzzleDay {
     fn solve(&self, part: puzzle_input::PuzzlePart, input_file_path: &str) -> Result<i64, String> {
-        let solver = match self {
-            puzzle_input::PuzzleDay::Day1 => puzzles::day1::solve,
+        let day = match self {
+            puzzle_input::PuzzleDay::Day1 => puzzles::day1::Day1 {},
         };
 
-        solver(part, input_file_path)
+        day.solve(part, input_file_path)
     }
 }
