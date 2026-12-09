@@ -19,14 +19,14 @@ impl str::FromStr for PuzzleDay {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "day1" => Ok(PuzzleDay::Day1),
-            _ => Err(String::from("Invalid day"))
+            _ => Err(String::from("Invalid day")),
         }
     }
 }
 
 pub enum PuzzlePart {
     Part1,
-    Part2
+    Part2,
 }
 
 impl fmt::Display for PuzzlePart {
@@ -46,7 +46,7 @@ impl str::FromStr for PuzzlePart {
         match s {
             "1" => Ok(PuzzlePart::Part1),
             "2" => Ok(PuzzlePart::Part2),
-            _ => Err(String::from("Invalid part"))
+            _ => Err(String::from("Invalid part")),
         }
     }
 }
@@ -57,12 +57,12 @@ fn usage(args: &Vec<String>) -> String {
 
 pub fn parse(args: &Vec<String>) -> Result<(PuzzleDay, PuzzlePart, &str), String> {
     if args.len() < 3 {
-        return Err(usage(args))
+        return Err(usage(args));
     }
 
     let day_part: Vec<&str> = args[1].split("-").collect();
     if day_part.len() != 2 {
-        return Err(usage(args))
+        return Err(usage(args));
     }
 
     let day = day_part[0].parse::<PuzzleDay>()?;
