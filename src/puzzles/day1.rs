@@ -40,11 +40,7 @@ pub fn solve(part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
     }
 
     let most_common_keys: Vec<i64> = key_value_pairs.iter().copied().map(|(k, _)| k).collect();
-    Ok(most_common_keys
-        .iter()
-        .take(3)
-        .copied()
-        .product::<i64>())
+    Ok(most_common_keys.iter().take(3).copied().product::<i64>())
 }
 
 #[cfg(test)]
