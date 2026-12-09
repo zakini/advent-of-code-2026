@@ -1,8 +1,6 @@
 mod puzzle_input;
+mod puzzles;
 mod solve;
-mod puzzles {
-    pub mod day1;
-}
 
 use solve::Solve;
 use std::{env, error::Error};
