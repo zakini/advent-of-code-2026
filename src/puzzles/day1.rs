@@ -10,7 +10,6 @@ fn read_input(input_file_path: &str) -> Result<Lines<BufReader<File>>, String> {
     Ok(BufReader::new(input_file).lines())
 }
 
-// TODO implement a solve-able trait on PuzzleDay instead
 pub fn solve(part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
     let lines = read_input(input_file_path)?;
 
