@@ -51,11 +51,11 @@ impl str::FromStr for PuzzlePart {
     }
 }
 
-fn usage(args: &Vec<String>) -> String {
+fn usage(args: &[String]) -> String {
     format!("{} day input_file", args[0])
 }
 
-pub fn parse(args: &Vec<String>) -> Result<(PuzzleDay, PuzzlePart, &str), String> {
+pub fn parse(args: &[String]) -> Result<(PuzzleDay, PuzzlePart, &str), String> {
     if args.len() < 3 {
         return Err(usage(args));
     }
