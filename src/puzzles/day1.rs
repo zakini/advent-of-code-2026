@@ -32,7 +32,7 @@ pub fn solve(part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
     }
 
     let mut key_value_pairs: Vec<(i64, i64)> = id_counts.into_iter().collect();
-    key_value_pairs.sort_by(|(_, a), (_, b)| a.cmp(b));
+    key_value_pairs.sort_by_key(|(_, a)| *a);
 
     match part {
         PuzzlePart::Part1 => key_value_pairs.reverse(),
@@ -40,11 +40,11 @@ pub fn solve(part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
     }
 
     let most_common_keys: Vec<i64> = key_value_pairs.iter().copied().map(|(k, _)| k).collect();
-    return Ok(most_common_keys
+    Ok(most_common_keys
         .iter()
         .take(3)
         .copied()
-        .fold(1, |acc, x| acc * x));
+        .product::<i64>())
 }
 
 #[cfg(test)]
