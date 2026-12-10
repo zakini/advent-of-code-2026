@@ -52,6 +52,35 @@ impl Waypoint {
     }
 }
 
+fn calculate_distance_travelled_for_program(program: &str) -> Result<i64, String> {
+    let mut current_index = 0;
+    let mut distance_travelled = 0;
+
+    let mut program_index = -1;
+
+    for step in program.chars() {
+        program_index += 1;
+
+        let Ok(target) = Waypoint::from(step) else {
+            return Err(format!(
+                "Failed to parse {step} at index {program_index} in program"
+            ));
+        };
+        let target_index = target.index();
+        let index_diff = target_index - current_index;
+        let move_length = if index_diff > 0 {
+            index_diff
+        } else {
+            index_diff + Waypoint::length()
+        };
+        current_index += move_length;
+        current_index %= Waypoint::length();
+        distance_travelled += move_length;
+    }
+
+    Ok(distance_travelled)
+}
+
 pub struct Day2 {}
 
 impl Solve for Day2 {
@@ -63,32 +92,7 @@ impl Solve for Day2 {
 
         let program = read_input(input_file_path)?;
 
-        let mut current_index = 0;
-        let mut position = 0;
-
-        let mut program_index = -1;
-
-        for step in program.chars() {
-            program_index += 1;
-
-            let Ok(target) = Waypoint::from(step) else {
-                return Err(format!(
-                    "Failed to parse {step} at index {program_index} in program"
-                ));
-            };
-            let target_index = target.index();
-            let index_diff = target_index - current_index;
-            let move_length = if index_diff > 0 {
-                index_diff
-            } else {
-                index_diff + Waypoint::length()
-            };
-            current_index += move_length;
-            current_index %= Waypoint::length();
-            position += move_length;
-        }
-
-        Ok(position)
+        calculate_distance_travelled_for_program(&program)
     }
 }
 
