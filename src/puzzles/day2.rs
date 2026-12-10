@@ -1,0 +1,126 @@
+use std::{fs::File, io::Read};
+
+use crate::{puzzle_input::PuzzlePart, solve::Solve};
+
+fn read_input(input_file_path: &str) -> Result<String, String> {
+    let Ok(mut input_file) = File::open(input_file_path) else {
+        return Err(format!("Failed to load input file from {input_file_path}"));
+    };
+
+    let mut input = String::new();
+    let Ok(_) = input_file.read_to_string(&mut input) else {
+        return Err(format!("Failed to load input file from {input_file_path}"));
+    };
+    Ok(input.trim().to_string())
+}
+
+enum Waypoint {
+    Red,
+    Orange,
+    Yellow,
+    Green,
+    Blue,
+    Violet,
+}
+
+impl Waypoint {
+    fn index(&self) -> i64 {
+        match self {
+            Waypoint::Red => 0,
+            Waypoint::Orange => 1,
+            Waypoint::Yellow => 2,
+            Waypoint::Green => 3,
+            Waypoint::Blue => 4,
+            Waypoint::Violet => 5,
+        }
+    }
+
+    fn length() -> i64 {
+        6
+    }
+}
+
+pub struct Day2 {}
+
+impl Solve for Day2 {
+    fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
+        match part {
+            PuzzlePart::Part1 => (),
+            PuzzlePart::Part2 => todo!(),
+        }
+
+        let program = read_input(input_file_path)?;
+
+        let mut current_index = 0;
+        let mut position = 0;
+
+        for step in program.chars() {
+            let target = match step {
+                'r' => Waypoint::Red,
+                'o' => Waypoint::Orange,
+                'y' => Waypoint::Yellow,
+                'g' => Waypoint::Green,
+                'b' => Waypoint::Blue,
+                'v' => Waypoint::Violet,
+                _ => todo!(),
+            };
+            let target_index = target.index();
+            let index_diff = target_index - current_index;
+            let move_length = if index_diff > 0 {
+                index_diff
+            } else {
+                index_diff + Waypoint::length()
+            };
+            current_index += move_length;
+            current_index %= Waypoint::length();
+            position += move_length;
+        }
+
+        Ok(position)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn it_calculates_answer_for_part_1_with_example_1_input_correctly() {
+        assert_eq!(
+            Day2 {}
+                .solve(PuzzlePart::Part1, "./data/day2/example1.txt")
+                .expect("Failed to calculate solution"),
+            16
+        );
+    }
+
+    #[test]
+    fn it_calculates_answer_for_part_1_with_example_2_input_correctly() {
+        assert_eq!(
+            Day2 {}
+                .solve(PuzzlePart::Part1, "./data/day2/example2.txt")
+                .expect("Failed to calculate solution"),
+            11
+        );
+    }
+
+    #[test]
+    fn it_calculates_answer_for_part_1_with_example_3_input_correctly() {
+        assert_eq!(
+            Day2 {}
+                .solve(PuzzlePart::Part1, "./data/day2/example3.txt")
+                .expect("Failed to calculate solution"),
+            30
+        );
+    }
+
+    #[test]
+    fn it_calculates_answer_for_part_1_with_example_4_input_correctly() {
+        assert_eq!(
+            Day2 {}
+                .solve(PuzzlePart::Part1, "./data/day2/example4.txt")
+                .expect("Failed to calculate solution"),
+            35
+        );
+    }
+}
