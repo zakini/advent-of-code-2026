@@ -57,7 +57,7 @@ mod tests {
             Day1 {}
                 .solve(PuzzlePart::Part1, "./data/day1/example.txt")
                 .expect("Failed to calculate solution"),
-            186276i64
+            186276
         );
     }
 
@@ -67,7 +67,7 @@ mod tests {
             Day1 {}
                 .solve(PuzzlePart::Part2, "./data/day1/example.txt")
                 .expect("Failed to calculate solution"),
-            193050i64
+            193050
         );
     }
 }
