@@ -24,6 +24,18 @@ enum Waypoint {
 }
 
 impl Waypoint {
+    fn from(c: char) -> Result<Self, String> {
+        match c {
+            'r' => Ok(Waypoint::Red),
+            'o' => Ok(Waypoint::Orange),
+            'y' => Ok(Waypoint::Yellow),
+            'g' => Ok(Waypoint::Green),
+            'b' => Ok(Waypoint::Blue),
+            'v' => Ok(Waypoint::Violet),
+            _ => Err(format!("Cannot convert {c} to Waypoint")),
+        }
+    }
+
     fn index(&self) -> i64 {
         match self {
             Waypoint::Red => 0,
@@ -54,15 +66,15 @@ impl Solve for Day2 {
         let mut current_index = 0;
         let mut position = 0;
 
+        let mut program_index = -1;
+
         for step in program.chars() {
-            let target = match step {
-                'r' => Waypoint::Red,
-                'o' => Waypoint::Orange,
-                'y' => Waypoint::Yellow,
-                'g' => Waypoint::Green,
-                'b' => Waypoint::Blue,
-                'v' => Waypoint::Violet,
-                _ => todo!(),
+            program_index += 1;
+
+            let Ok(target) = Waypoint::from(step) else {
+                return Err(format!(
+                    "Failed to parse {step} at index {program_index} in program"
+                ));
             };
             let target_index = target.index();
             let index_diff = target_index - current_index;
