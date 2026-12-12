@@ -104,11 +104,6 @@ pub struct Day3 {}
 
 impl Solve for Day3 {
     fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
-        match part {
-            PuzzlePart::Part1 => (),
-            PuzzlePart::Part2 => todo!(),
-        }
-
         let (forest, bounds) = read_input(input_file_path)?;
         let mut box_count = 0;
 
@@ -120,9 +115,10 @@ impl Solve for Day3 {
 
                 let top_left = Vector2d::new(x as i64, y as i64);
 
-                for (x_offset, next_space) in line.iter().skip(x + 1).enumerate() {
-                    if *next_space == ForestSpace::Empty {
-                        continue;
+                for (y_offset, next_line) in forest.iter().skip(y).enumerate() {
+                    // Only search for axis-aligned boxes in part 1 (i.e. only check y offset 0)
+                    if part == PuzzlePart::Part1 && y_offset > 0 {
+                        break;
                     }
 
                     for (x_offset, next_space) in next_line.iter().skip(x + 1).enumerate() {
@@ -138,7 +134,8 @@ impl Solve for Day3 {
                             continue;
                         }
 
-                        let bottom_left_space = forest[bottom_left.y as usize][bottom_left.x as usize];
+                        let bottom_left_space =
+                            forest[bottom_left.y as usize][bottom_left.x as usize];
                         let bottom_right_space =
                             forest[bottom_right.y as usize][bottom_right.x as usize];
                         if bottom_left_space == ForestSpace::Empty
@@ -165,7 +162,7 @@ mod tests {
     fn it_calculates_answer_for_part_1_with_example_1_input_correctly() {
         assert_eq!(
             Day3 {}
-                .solve(PuzzlePart::Part1, "./data/day3/example1.txt")
+                .solve(PuzzlePart::Part1, "./data/day3/part1/example1.txt")
                 .expect("Failed to calculate solution"),
             1
         );
@@ -175,7 +172,7 @@ mod tests {
     fn it_calculates_answer_for_part_1_with_example_2_input_correctly() {
         assert_eq!(
             Day3 {}
-                .solve(PuzzlePart::Part1, "./data/day3/example2.txt")
+                .solve(PuzzlePart::Part1, "./data/day3/part1/example2.txt")
                 .expect("Failed to calculate solution"),
             1
         );
@@ -185,7 +182,7 @@ mod tests {
     fn it_calculates_answer_for_part_1_with_example_3_input_correctly() {
         assert_eq!(
             Day3 {}
-                .solve(PuzzlePart::Part1, "./data/day3/example3.txt")
+                .solve(PuzzlePart::Part1, "./data/day3/part1/example3.txt")
                 .expect("Failed to calculate solution"),
             1
         );
@@ -195,7 +192,7 @@ mod tests {
     fn it_calculates_answer_for_part_1_with_example_4_input_correctly() {
         assert_eq!(
             Day3 {}
-                .solve(PuzzlePart::Part1, "./data/day3/example4.txt")
+                .solve(PuzzlePart::Part1, "./data/day3/part1/example4.txt")
                 .expect("Failed to calculate solution"),
             1
         );
@@ -205,7 +202,7 @@ mod tests {
     fn it_calculates_answer_for_part_1_with_example_5_input_correctly() {
         assert_eq!(
             Day3 {}
-                .solve(PuzzlePart::Part1, "./data/day3/example5.txt")
+                .solve(PuzzlePart::Part1, "./data/day3/part1/example5.txt")
                 .expect("Failed to calculate solution"),
             2
         );
@@ -215,7 +212,7 @@ mod tests {
     fn it_calculates_answer_for_part_1_with_example_6_input_correctly() {
         assert_eq!(
             Day3 {}
-                .solve(PuzzlePart::Part1, "./data/day3/example6.txt")
+                .solve(PuzzlePart::Part1, "./data/day3/part1/example6.txt")
                 .expect("Failed to calculate solution"),
             2
         );
@@ -225,7 +222,7 @@ mod tests {
     fn it_calculates_answer_for_part_1_with_example_7_input_correctly() {
         assert_eq!(
             Day3 {}
-                .solve(PuzzlePart::Part1, "./data/day3/example7.txt")
+                .solve(PuzzlePart::Part1, "./data/day3/part1/example7.txt")
                 .expect("Failed to calculate solution"),
             2
         );
@@ -235,7 +232,7 @@ mod tests {
     fn it_calculates_answer_for_part_1_with_example_8_input_correctly() {
         assert_eq!(
             Day3 {}
-                .solve(PuzzlePart::Part1, "./data/day3/example8.txt")
+                .solve(PuzzlePart::Part1, "./data/day3/part1/example8.txt")
                 .expect("Failed to calculate solution"),
             2
         );
@@ -245,7 +242,7 @@ mod tests {
     fn it_calculates_answer_for_part_1_with_example_9_input_correctly() {
         assert_eq!(
             Day3 {}
-                .solve(PuzzlePart::Part1, "./data/day3/example9.txt")
+                .solve(PuzzlePart::Part1, "./data/day3/part1/example9.txt")
                 .expect("Failed to calculate solution"),
             5
         );
@@ -255,9 +252,89 @@ mod tests {
     fn it_calculates_answer_for_part_1_with_example_10_input_correctly() {
         assert_eq!(
             Day3 {}
-                .solve(PuzzlePart::Part1, "./data/day3/example10.txt")
+                .solve(PuzzlePart::Part1, "./data/day3/part1/example10.txt")
                 .expect("Failed to calculate solution"),
             30
+        );
+    }
+
+    #[test]
+    fn it_calculates_answer_for_part_2_with_example_1_input_correctly() {
+        assert_eq!(
+            Day3 {}
+                .solve(PuzzlePart::Part1, "./data/day3/part2/example1.txt")
+                .expect("Failed to calculate solution"),
+            1
+        );
+    }
+
+    #[test]
+    fn it_calculates_answer_for_part_2_with_example_2_input_correctly() {
+        assert_eq!(
+            Day3 {}
+                .solve(PuzzlePart::Part2, "./data/day3/part2/example2.txt")
+                .expect("Failed to calculate solution"),
+            1
+        );
+    }
+
+    #[test]
+    fn it_calculates_answer_for_part_2_with_example_3_input_correctly() {
+        assert_eq!(
+            Day3 {}
+                .solve(PuzzlePart::Part2, "./data/day3/part2/example3.txt")
+                .expect("Failed to calculate solution"),
+            1
+        );
+    }
+
+    #[test]
+    fn it_calculates_answer_for_part_2_with_example_4_input_correctly() {
+        assert_eq!(
+            Day3 {}
+                .solve(PuzzlePart::Part2, "./data/day3/part2/example4.txt")
+                .expect("Failed to calculate solution"),
+            1
+        );
+    }
+
+    #[test]
+    fn it_calculates_answer_for_part_2_with_example_5_input_correctly() {
+        assert_eq!(
+            Day3 {}
+                .solve(PuzzlePart::Part2, "./data/day3/part2/example5.txt")
+                .expect("Failed to calculate solution"),
+            6
+        );
+    }
+
+    #[test]
+    fn it_calculates_answer_for_part_2_with_example_6_input_correctly() {
+        assert_eq!(
+            Day3 {}
+                .solve(PuzzlePart::Part2, "./data/day3/part2/example6.txt")
+                .expect("Failed to calculate solution"),
+            6
+        );
+    }
+
+    #[test]
+    fn it_calculates_answer_for_part_2_with_example_7_input_correctly() {
+        assert_eq!(
+            Day3 {}
+                .solve(PuzzlePart::Part2, "./data/day3/part2/example7.txt")
+                .expect("Failed to calculate solution"),
+            5
+        );
+    }
+
+    #[test]
+    fn it_calculates_answer_for_part_2_with_example_8_input_correctly() {
+        assert_eq!(
+            Day3 {}
+                .solve(PuzzlePart::Part2, "./data/day3/part2/example8.txt")
+                .expect("Failed to calculate solution"),
+            196
         );
     }
 }
