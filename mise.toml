@@ -1,3 +1,5 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+
 [tools]
 rust = "stable"
 
@@ -13,20 +15,31 @@ run = "cargo run ${usage_day_part?} ${usage_input_file?}"
 description = "Test all solutions against example inputs"
 run = "cargo test"
 
+[tasks.check-fmt]
+description = "Check formatting"
+run = "cargo fmt --check"
+
+[tasks.check-clippy]
+description = "Check using Clippy"
+run = "cargo clippy"
+
 [tasks.check]
 description = "Run all checks"
-run = '''
-set -veuo pipefail
+run = [
+    { tasks = ["check-fmt", "check-clippy"] },
+]
 
-cargo clippy
-cargo fmt --check
-'''
+[tasks.fix-fmt]
+description = "Run formatter"
+run = "cargo fmt"
+
+[tasks.fix-clippy]
+description = "Apply automatic Clippy fixes"
+run = "cargo clippy --fix --allow-dirty"
 
 [tasks.fix]
 description = "Run all automatic fixes"
-run = '''
-set -veuo pipefail
-
-cargo clippy --fix --allow-dirty
-cargo fmt
-'''
+run = [
+    { task = "fix-clippy" },
+    { task = "fix-fmt" },
+]
