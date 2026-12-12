@@ -50,10 +50,20 @@ impl Waypoint {
     fn length() -> i64 {
         6
     }
+
+    fn distance_to(&self, other: &Self) -> i64 {
+        let index_diff = other.index() - self.index();
+
+        if index_diff > 0 {
+            index_diff
+        } else {
+            index_diff + Waypoint::length()
+        }
+    }
 }
 
 fn calculate_distance_travelled_for_program(program: &str) -> Result<i64, String> {
-    let mut current_index = 0;
+    let mut current_waypoint = Waypoint::Red;
     let mut distance_travelled = 0;
 
     let mut program_index = -1;
@@ -61,21 +71,14 @@ fn calculate_distance_travelled_for_program(program: &str) -> Result<i64, String
     for step in program.chars() {
         program_index += 1;
 
-        let Ok(target) = Waypoint::from(step) else {
+        let Ok(target_waypoint) = Waypoint::from(step) else {
             return Err(format!(
                 "Failed to parse {step} at index {program_index} in program"
             ));
         };
-        let target_index = target.index();
-        let index_diff = target_index - current_index;
-        let move_length = if index_diff > 0 {
-            index_diff
-        } else {
-            index_diff + Waypoint::length()
-        };
-        current_index += move_length;
-        current_index %= Waypoint::length();
-        distance_travelled += move_length;
+
+        distance_travelled += current_waypoint.distance_to(&target_waypoint);
+        current_waypoint = target_waypoint;
     }
 
     Ok(distance_travelled)
