@@ -9,6 +9,7 @@ impl Solve for puzzle_input::PuzzleDay {
         let day: Box<dyn Solve> = match self {
             puzzle_input::PuzzleDay::Day1 => Box::new(puzzles::day1::Day1 {}),
             puzzle_input::PuzzleDay::Day2 => Box::new(puzzles::day2::Day2 {}),
+            puzzle_input::PuzzleDay::Day3 => Box::new(puzzles::day3::Day3 {}),
         };
 
         day.solve(part, input_file_path)

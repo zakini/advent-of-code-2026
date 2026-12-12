@@ -3,6 +3,7 @@ use std::{fmt, str};
 pub enum PuzzleDay {
     Day1,
     Day2,
+    Day3,
 }
 
 impl fmt::Display for PuzzleDay {
@@ -10,6 +11,7 @@ impl fmt::Display for PuzzleDay {
         let self_string = match self {
             PuzzleDay::Day1 => "day 1",
             PuzzleDay::Day2 => "day 2",
+            PuzzleDay::Day3 => "day 3",
         };
         write!(f, "{}", self_string)
     }
@@ -22,6 +24,7 @@ impl str::FromStr for PuzzleDay {
         match s {
             "day1" => Ok(PuzzleDay::Day1),
             "day2" => Ok(PuzzleDay::Day2),
+            "day3" => Ok(PuzzleDay::Day3),
             _ => Err(String::from("Invalid day")),
         }
     }
