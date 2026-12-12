@@ -1,6 +1,7 @@
 use std::{
     fs::File,
     io::{BufRead, BufReader},
+    ops::Add,
 };
 
 use crate::{puzzle_input::PuzzlePart, solve::Solve};
@@ -23,10 +24,51 @@ impl TryFrom<&char> for ForestSpace {
     }
 }
 
-type Forest = Vec<Vec<ForestSpace>>;
-type Bounds = (usize, usize);
+#[derive(Clone, Copy)]
+struct Vector2d {
+    x: i64,
+    y: i64,
+}
 
-fn read_input(input_file_path: &str) -> Result<(Forest, Bounds), String> {
+impl Vector2d {
+    fn new(x: i64, y: i64) -> Self {
+        Self { x, y }
+    }
+
+    fn perpendicular(&self) -> Self {
+        Self::new(self.y, -self.x)
+    }
+}
+
+impl Add<Vector2d> for Vector2d {
+    type Output = Self;
+
+    fn add(self, rhs: Vector2d) -> Self::Output {
+        Self::new(self.x + rhs.x, self.y + rhs.y)
+    }
+}
+
+struct Box2d {
+    origin: Vector2d,
+    extent: Vector2d,
+}
+
+impl Box2d {
+    fn new(origin: Vector2d, extent: Vector2d) -> Self {
+        Self { origin, extent }
+    }
+
+    fn contains(&self, other: Vector2d) -> bool {
+        self.origin.x <= other.x
+            && other.x <= self.extent.x
+            && self.origin.y <= other.y
+            && other.y <= self.extent.y
+    }
+}
+
+type Forest = Vec<Vec<ForestSpace>>;
+
+fn read_input(input_file_path: &str) -> Result<(Forest, Box2d), String> {
     let Ok(input_file) = File::open(input_file_path) else {
         return Err(format!("Failed to load input file from {input_file_path}"));
     };
@@ -53,7 +95,9 @@ fn read_input(input_file_path: &str) -> Result<(Forest, Bounds), String> {
         forest.push(forest_line);
     }
 
-    Ok((forest, (x_bound, y_bound)))
+    let origin = Vector2d::new(0, 0);
+    let extent = Vector2d::new(x_bound as i64 - 1, y_bound - 1);
+    Ok((forest, Box2d::new(origin, extent)))
 }
 
 pub struct Day3 {}
@@ -65,7 +109,7 @@ impl Solve for Day3 {
             PuzzlePart::Part2 => todo!(),
         }
 
-        let (forest, (_x_bound, y_bound)) = read_input(input_file_path)?;
+        let (forest, bounds) = read_input(input_file_path)?;
         let mut box_count = 0;
 
         for (y, line) in forest.iter().enumerate() {
@@ -74,23 +118,37 @@ impl Solve for Day3 {
                     continue;
                 }
 
-                for (next_x, next_space) in line.iter().skip(x + 1).enumerate() {
+                let top_left = Vector2d::new(x as i64, y as i64);
+
+                for (x_offset, next_space) in line.iter().skip(x + 1).enumerate() {
                     if *next_space == ForestSpace::Empty {
                         continue;
                     }
 
-                    let side_length = next_x + 1;
-                    if y + side_length >= y_bound {
-                        continue;
-                    }
+                    for (x_offset, next_space) in next_line.iter().skip(x + 1).enumerate() {
+                        if *next_space == ForestSpace::Empty {
+                            continue;
+                        }
 
-                    let bottom_left = forest[y + side_length][x];
-                    let bottom_right = forest[y + side_length][x + side_length];
-                    if bottom_left == ForestSpace::Empty || bottom_right == ForestSpace::Empty {
-                        continue;
-                    }
+                        let side_length = Vector2d::new(x_offset as i64 + 1, y_offset as i64);
+                        let top_right = top_left + side_length;
+                        let bottom_left = top_left + side_length.perpendicular();
+                        let bottom_right = top_right + side_length.perpendicular();
+                        if !bounds.contains(bottom_left) || !bounds.contains(bottom_right) {
+                            continue;
+                        }
 
-                    box_count += 1;
+                        let bottom_left_space = forest[bottom_left.y as usize][bottom_left.x as usize];
+                        let bottom_right_space =
+                            forest[bottom_right.y as usize][bottom_right.x as usize];
+                        if bottom_left_space == ForestSpace::Empty
+                            || bottom_right_space == ForestSpace::Empty
+                        {
+                            continue;
+                        }
+
+                        box_count += 1;
+                    }
                 }
             }
         }
