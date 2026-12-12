@@ -13,7 +13,7 @@ run = "cargo run ${usage_day_part?} ${usage_input_file?}"
 description = "Test all solutions against example inputs"
 run = "cargo test"
 
-[tasks.checks]
+[tasks.check]
 description = "Run all checks"
 run = '''
 set -veuo pipefail
@@ -27,6 +27,6 @@ description = "Run all automatic fixes"
 run = '''
 set -veuo pipefail
 
-cargo clippy --fix
+cargo clippy --fix --allow-dirty
 cargo fmt
 '''
