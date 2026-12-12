@@ -2,18 +2,6 @@ use std::{fs::File, io::Read};
 
 use crate::{puzzle_input::PuzzlePart, solve::Solve};
 
-fn read_input(input_file_path: &str) -> Result<String, String> {
-    let Ok(mut input_file) = File::open(input_file_path) else {
-        return Err(format!("Failed to load input file from {input_file_path}"));
-    };
-
-    let mut input = String::new();
-    let Ok(_) = input_file.read_to_string(&mut input) else {
-        return Err(format!("Failed to load input file from {input_file_path}"));
-    };
-    Ok(input.trim().to_string())
-}
-
 #[derive(PartialEq, Eq, Hash, Clone, Copy)]
 enum Waypoint {
     Red,
@@ -25,37 +13,14 @@ enum Waypoint {
 }
 
 impl Waypoint {
-    fn from(c: &char) -> Result<Self, String> {
-        match c {
-            'r' => Ok(Waypoint::Red),
-            'o' => Ok(Waypoint::Orange),
-            'y' => Ok(Waypoint::Yellow),
-            'g' => Ok(Waypoint::Green),
-            'b' => Ok(Waypoint::Blue),
-            'v' => Ok(Waypoint::Violet),
-            _ => Err(format!("Cannot convert {c} to Waypoint")),
-        }
-    }
-
-    fn as_char(&self) -> char {
-        match self {
-            Waypoint::Red => 'r',
-            Waypoint::Orange => 'o',
-            Waypoint::Yellow => 'y',
-            Waypoint::Green => 'g',
-            Waypoint::Blue => 'b',
-            Waypoint::Violet => 'v',
-        }
-    }
-
     fn index(&self) -> i64 {
         match self {
-            Waypoint::Red => 0,
-            Waypoint::Orange => 1,
-            Waypoint::Yellow => 2,
-            Waypoint::Green => 3,
-            Waypoint::Blue => 4,
-            Waypoint::Violet => 5,
+            Self::Red => 0,
+            Self::Orange => 1,
+            Self::Yellow => 2,
+            Self::Green => 3,
+            Self::Blue => 4,
+            Self::Violet => 5,
         }
     }
 
@@ -69,28 +34,53 @@ impl Waypoint {
         if index_diff > 0 {
             index_diff
         } else {
-            index_diff + Waypoint::length()
+            index_diff + Self::length()
         }
     }
 }
 
-fn calculate_distance_travelled_for_program(program: &str) -> Result<i64, String> {
+impl TryFrom<&char> for Waypoint {
+    type Error = String;
+
+    fn try_from(value: &char) -> Result<Self, Self::Error> {
+        match value {
+            'r' => Ok(Self::Red),
+            'o' => Ok(Self::Orange),
+            'y' => Ok(Self::Yellow),
+            'g' => Ok(Self::Green),
+            'b' => Ok(Self::Blue),
+            'v' => Ok(Self::Violet),
+            _ => Err(format!("Cannot convert {value} to Waypoint")),
+        }
+    }
+}
+
+fn read_input(input_file_path: &str) -> Result<Vec<Waypoint>, String> {
+    let Ok(mut input_file) = File::open(input_file_path) else {
+        return Err(format!("Failed to load input file from {input_file_path}"));
+    };
+
+    let mut input = String::new();
+    let Ok(_) = input_file.read_to_string(&mut input) else {
+        return Err(format!("Failed to load input file from {input_file_path}"));
+    };
+
+    input = input.trim().to_string();
+
+    let chars: Vec<char> = input.chars().collect();
+    let waypoints_result: Result<Vec<Waypoint>, String> =
+        chars.iter().map(Waypoint::try_from).collect();
+
+    Ok(waypoints_result?.to_vec())
+}
+
+fn calculate_distance_travelled_for_program(program: &Vec<Waypoint>) -> Result<i64, String> {
     let mut current_waypoint = Waypoint::Red;
     let mut distance_travelled = 0;
 
-    let mut program_index = -1;
-
-    for step in program.chars() {
-        program_index += 1;
-
-        let Ok(target_waypoint) = Waypoint::from(&step) else {
-            return Err(format!(
-                "Failed to parse {step} at index {program_index} in program"
-            ));
-        };
-
-        distance_travelled += current_waypoint.distance_to(&target_waypoint);
-        current_waypoint = target_waypoint;
+    for target_waypoint in program {
+        distance_travelled += current_waypoint.distance_to(target_waypoint);
+        current_waypoint = *target_waypoint;
     }
 
     Ok(distance_travelled)
@@ -99,17 +89,14 @@ fn calculate_distance_travelled_for_program(program: &str) -> Result<i64, String
 pub struct Day2 {}
 
 impl Day2 {
-    fn solve_part_1(program: &str) -> Result<i64, String> {
-        calculate_distance_travelled_for_program(program)
+    fn solve_part_1(program: &[Waypoint]) -> Result<i64, String> {
+        calculate_distance_travelled_for_program(&program.to_vec())
     }
 
-    fn solve_part_2(program: &str) -> Result<i64, String> {
-        let chars: Vec<char> = program.chars().collect();
-        let waypoints_result: Result<Vec<Waypoint>, String> =
-            chars.iter().map(Waypoint::from).collect();
-        let mut waypoints = waypoints_result?.to_vec();
+    fn solve_part_2(program: &[Waypoint]) -> Result<i64, String> {
+        let mut optimal_program: Vec<Waypoint> = program.to_vec();
         // This is the optimal order of waypoints to maximise distance travelled
-        waypoints.sort_by_key(|w| match w {
+        optimal_program.sort_by_key(|w| match w {
             Waypoint::Red => 0,
             Waypoint::Violet => 1,
             Waypoint::Blue => 2,
@@ -117,9 +104,8 @@ impl Day2 {
             Waypoint::Yellow => 4,
             Waypoint::Orange => 5,
         });
-        let optimal_program: String = waypoints.iter().map(|w| w.as_char()).collect();
 
-        calculate_distance_travelled_for_program(optimal_program.as_str())
+        calculate_distance_travelled_for_program(&optimal_program)
     }
 }
 
@@ -128,8 +114,8 @@ impl Solve for Day2 {
         let program = read_input(input_file_path)?;
 
         match part {
-            PuzzlePart::Part1 => Self::solve_part_1(program.as_str()),
-            PuzzlePart::Part2 => Self::solve_part_2(program.as_str()),
+            PuzzlePart::Part1 => Self::solve_part_1(&program),
+            PuzzlePart::Part2 => Self::solve_part_2(&program),
         }
     }
 }
