@@ -33,45 +33,6 @@ impl TryFrom<&char> for BarcodeColour {
 }
 
 #[derive(Clone)]
-struct Barcode {
-    elements: Vec<BarcodeColour>,
-}
-
-impl Barcode {
-    fn len(&self) -> usize {
-        self.elements.len()
-    }
-
-    fn print(&self, length: usize) -> Barcode {
-        let repeats = (length as f64 / self.len() as f64).ceil() as usize;
-
-        Barcode::from(
-            self.elements
-                .repeat(repeats)
-                .iter()
-                .take(length)
-                .copied()
-                .collect::<Vec<BarcodeColour>>(),
-        )
-    }
-}
-
-impl From<Vec<BarcodeColour>> for Barcode {
-    fn from(value: Vec<BarcodeColour>) -> Self {
-        Self { elements: value }
-    }
-}
-
-impl IntoIterator for Barcode {
-    type Item = BarcodeColour;
-    type IntoIter = vec::IntoIter<Self::Item>;
-
-    fn into_iter(self) -> Self::IntoIter {
-        self.elements.into_iter()
-    }
-}
-
-#[derive(Clone)]
 struct DamagedBarcode {
     elements: Vec<Option<BarcodeColour>>,
 }
@@ -81,52 +42,36 @@ impl DamagedBarcode {
         self.elements.len()
     }
 
-    fn matches(&self, other: &Barcode) -> bool {
-        self.len() == other.len()
-            && self
+    fn valid_instruction_list_for(&self, other: &Self) -> bool {
+        let mut candidate_instruction_list = self.clone();
+        let other_iter = other.clone().into_iter();
+        let chunks = other_iter.as_slice().chunks(self.len()).skip(1);
+
+        for chunk in chunks {
+            let chunk_barcode = DamagedBarcode::from(Vec::from(chunk));
+            let zipped = candidate_instruction_list
                 .clone()
                 .into_iter()
-                .zip(other.clone())
-                .all(|(d, c)| match d {
-                    Some(d_val) => d_val == c,
-                    None => true,
-                })
-    }
+                .zip(chunk_barcode);
+            for (i, (instruction_element, barcode_element)) in zipped.enumerate() {
+                let Some(bar) = barcode_element else {
+                    continue;
+                };
 
-    fn find_all_permutations(&self) -> Vec<Barcode> {
-        let mut perms = vec![Barcode::from(vec![])];
-
-        for colour in self.clone().into_iter() {
-            match colour {
-                Some(c) => {
-                    perms = perms
-                        .iter()
-                        .map(|p| Barcode::from([p.elements.clone(), vec![c]].concat()))
-                        .collect()
-                }
-                None => {
-                    let all_colours = [
-                        BarcodeColour::Red,
-                        BarcodeColour::Orange,
-                        BarcodeColour::Yellow,
-                        BarcodeColour::Green,
-                        BarcodeColour::Blue,
-                        BarcodeColour::Violet,
-                    ];
-                    perms = all_colours
-                        .iter()
-                        .flat_map(|c| {
-                            perms
-                                .iter()
-                                .map(|p| Barcode::from([p.elements.clone(), vec![*c]].concat()))
-                                .collect::<Vec<Barcode>>()
-                        })
-                        .collect();
+                match instruction_element {
+                    Some(ins) => {
+                        if ins != bar {
+                            return false;
+                        }
+                    }
+                    None => {
+                        candidate_instruction_list.elements[i] = Some(bar);
+                    }
                 }
             }
         }
 
-        perms
+        true
     }
 }
 
@@ -199,14 +144,9 @@ impl Solve for Day4 {
                         .take(length)
                         .collect::<Vec<Option<BarcodeColour>>>(),
                 );
-                let candidate_instruction_lists = candidate_damaged_segment.find_all_permutations();
 
-                found = candidate_instruction_lists
-                    .iter()
-                    .find(|i| damaged_barcode.matches(&i.print(damaged_barcode.len())))
-                    .is_some();
-
-                if found {
+                if candidate_damaged_segment.valid_instruction_list_for(&damaged_barcode) {
+                    found = true;
                     total_instruction_count += length as i64;
                     break;
                 }
