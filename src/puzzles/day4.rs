@@ -1,6 +1,6 @@
 use std::{
     fs::File,
-    io::{BufRead, BufReader},
+    io::{BufRead, BufReader, Read},
     vec,
 };
 
@@ -109,7 +109,7 @@ impl IntoIterator for DamagedBarcode {
     }
 }
 
-fn read_input(input_file_path: &str) -> Result<Vec<DamagedBarcode>, String> {
+fn read_input_as_lines(input_file_path: &str) -> Result<Vec<DamagedBarcode>, String> {
     let Ok(input_file) = File::open(input_file_path) else {
         return Err(format!("Failed to load input file from {input_file_path}"));
     };
@@ -122,16 +122,30 @@ fn read_input(input_file_path: &str) -> Result<Vec<DamagedBarcode>, String> {
     Ok(barcodes)
 }
 
+fn read_input_as_string(input_file_path: &str) -> Result<Vec<DamagedBarcode>, String> {
+    let Ok(mut input_file) = File::open(input_file_path) else {
+        return Err(format!("Failed to load input file from {input_file_path}"));
+    };
+
+    let mut contents = String::new();
+    let Ok(_) = input_file.read_to_string(&mut contents) else {
+        return Err(format!("Failed to load input file from {input_file_path}"));
+    };
+
+    contents.retain(|c| !c.is_whitespace());
+
+    Ok(vec![DamagedBarcode::try_from(contents.as_str())?])
+}
+
 pub struct Day4;
 
 impl Solve for Day4 {
     fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
-        match part {
-            PuzzlePart::Part1 => (),
-            PuzzlePart::Part2 => todo!(),
-        }
+        let damaged_barcodes = match part {
+            PuzzlePart::Part1 => read_input_as_lines(input_file_path)?,
+            PuzzlePart::Part2 => read_input_as_string(input_file_path)?,
+        };
 
-        let damaged_barcodes = read_input(input_file_path)?;
         let mut total_instruction_count = 0;
 
         for damaged_barcode in damaged_barcodes {
@@ -169,7 +183,7 @@ mod tests {
     fn it_calculates_answer_for_part_1_with_example_input_correctly() {
         assert_eq!(
             Day4 {}
-                .solve(PuzzlePart::Part1, "./data/day4/example.txt")
+                .solve(PuzzlePart::Part1, "./data/day4/part1/example.txt")
                 .expect("Failed to calculate solution"),
             16
         );
@@ -179,6 +193,23 @@ mod tests {
     fn it_calculates_an_answer_for_part_1_with_real_input() {
         Day4 {}
             .solve(PuzzlePart::Part1, "./data/day4/input.txt")
+            .expect("Failed to calculate solution");
+    }
+
+    #[test]
+    fn it_calculates_answer_for_part_2_with_example_input_correctly() {
+        assert_eq!(
+            Day4 {}
+                .solve(PuzzlePart::Part2, "./data/day4/part2/example.txt")
+                .expect("Failed to calculate solution"),
+            16
+        );
+    }
+
+    #[test]
+    fn it_calculates_an_answer_for_part_2_with_real_input() {
+        Day4 {}
+            .solve(PuzzlePart::Part2, "./data/day4/input.txt")
             .expect("Failed to calculate solution");
     }
 }
