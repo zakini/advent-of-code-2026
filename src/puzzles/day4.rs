@@ -31,41 +31,108 @@ impl TryFrom<&char> for BarcodeColour {
     }
 }
 
-type Barcode = Vec<BarcodeColour>;
-type DamagedBarcode = Vec<Option<BarcodeColour>>;
+struct Barcode {
+    elements: Vec<BarcodeColour>,
+}
 
-fn parse_barcode(s: &str) -> Result<DamagedBarcode, String> {
-    let mut barcode = Vec::new();
+impl Barcode {
+    fn print(&self, length: usize) -> Barcode {
+        let repeats = (length as f64 / self.elements.len() as f64).ceil() as usize;
 
-    for character in s.chars() {
-        let colour = match BarcodeColour::try_from(&character) {
-            Ok(c) => Some(c),
-            Err(_) if character == '?' => None,
-            Err(e) => return Err(e),
-        };
-        barcode.push(colour);
+        Barcode::from(
+            self.elements
+                .repeat(repeats)
+                .iter()
+                .take(length)
+                .copied()
+                .collect::<Vec<BarcodeColour>>(),
+        )
+    }
+}
+
+impl From<Vec<BarcodeColour>> for Barcode {
+    fn from(value: Vec<BarcodeColour>) -> Self {
+        Self { elements: value }
+    }
+}
+
+struct DamagedBarcode {
+    elements: Vec<Option<BarcodeColour>>,
+}
+
+impl DamagedBarcode {
+    fn matches(&self, other: &Barcode) -> bool {
+        self.elements.len() == other.elements.len()
+            && self
+                .elements
+                .iter()
+                .zip(other.elements.iter())
+                .all(|(d, c)| match d {
+                    Some(d_val) => d_val == c,
+                    None => true,
+                })
     }
 
-    Ok(barcode)
+    fn find_all_permutations(&self) -> Vec<Barcode> {
+        let mut perms = vec![Barcode::from(vec![])];
+
+        for colour in self.elements.clone() {
+            match colour {
+                Some(c) => {
+                    perms = perms
+                        .iter()
+                        .map(|p| Barcode::from([p.elements.clone(), vec![c]].concat()))
+                        .collect()
+                }
+                None => {
+                    let all_colours = [
+                        BarcodeColour::Red,
+                        BarcodeColour::Orange,
+                        BarcodeColour::Yellow,
+                        BarcodeColour::Green,
+                        BarcodeColour::Blue,
+                        BarcodeColour::Violet,
+                    ];
+                    perms = all_colours
+                        .iter()
+                        .flat_map(|c| {
+                            perms
+                                .iter()
+                                .map(|p| Barcode::from([p.elements.clone(), vec![*c]].concat()))
+                                .collect::<Vec<Barcode>>()
+                        })
+                        .collect();
+                }
+            }
+        }
+
+        perms
+    }
 }
 
-fn barcode_matches_damaged(damaged: &DamagedBarcode, complete: &Barcode) -> bool {
-    damaged.len() == complete.len()
-        && damaged.iter().zip(complete.iter()).all(|(d, c)| match d {
-            Some(d_val) => d_val == c,
-            None => true,
-        })
+impl From<Vec<Option<BarcodeColour>>> for DamagedBarcode {
+    fn from(value: Vec<Option<BarcodeColour>>) -> Self {
+        Self { elements: value }
+    }
 }
 
-fn print_barcode(instruction_list: &Barcode, length: usize) -> Barcode {
-    let repeats = (length as f64 / instruction_list.len() as f64).ceil() as usize;
+impl TryFrom<&str> for DamagedBarcode {
+    type Error = String;
 
-    instruction_list
-        .repeat(repeats)
-        .iter()
-        .take(length)
-        .copied()
-        .collect()
+    fn try_from(value: &str) -> Result<Self, Self::Error> {
+        let mut elements = Vec::new();
+
+        for character in value.chars() {
+            let colour = match BarcodeColour::try_from(&character) {
+                Ok(c) => Some(c),
+                Err(_) if character == '?' => None,
+                Err(e) => return Err(e),
+            };
+            elements.push(colour);
+        }
+
+        Ok(Self::from(elements))
+    }
 }
 
 fn read_input(input_file_path: &str) -> Result<Vec<DamagedBarcode>, String> {
@@ -75,46 +142,10 @@ fn read_input(input_file_path: &str) -> Result<Vec<DamagedBarcode>, String> {
 
     let mut barcodes = Vec::new();
     for line in BufReader::new(input_file).lines().map_while(Result::ok) {
-        barcodes.push(parse_barcode(&line)?);
+        barcodes.push(DamagedBarcode::try_from(line.as_str())?);
     }
 
     Ok(barcodes)
-}
-
-fn find_all_barcode_permutations(damaged: DamagedBarcode) -> Vec<Barcode> {
-    let mut perms: Vec<Barcode> = vec![vec![]];
-
-    for colour in damaged {
-        match colour {
-            Some(c) => {
-                perms = perms
-                    .iter()
-                    .map(|p| [p.clone(), vec![c]].concat())
-                    .collect()
-            }
-            None => {
-                let all_colours = [
-                    BarcodeColour::Red,
-                    BarcodeColour::Orange,
-                    BarcodeColour::Yellow,
-                    BarcodeColour::Green,
-                    BarcodeColour::Blue,
-                    BarcodeColour::Violet,
-                ];
-                perms = all_colours
-                    .iter()
-                    .flat_map(|c| {
-                        perms
-                            .iter()
-                            .map(|p| [p.clone(), vec![*c]].concat())
-                            .collect::<Vec<Barcode>>()
-                    })
-                    .collect();
-            }
-        }
-    }
-
-    perms
 }
 
 pub struct Day4;
@@ -131,20 +162,20 @@ impl Solve for Day4 {
 
         for damaged_barcode in damaged_barcodes {
             let mut found = false;
-            for length in 1..damaged_barcode.len() + 1 {
-                let candidate_damaged_segment: DamagedBarcode =
-                    damaged_barcode.iter().take(length).copied().collect();
-                let candidate_instruction_lists =
-                    find_all_barcode_permutations(candidate_damaged_segment);
+            for length in 1..damaged_barcode.elements.len() + 1 {
+                let candidate_damaged_segment: DamagedBarcode = DamagedBarcode::from(
+                    damaged_barcode
+                        .elements
+                        .iter()
+                        .take(length)
+                        .copied()
+                        .collect::<Vec<Option<BarcodeColour>>>(),
+                );
+                let candidate_instruction_lists = candidate_damaged_segment.find_all_permutations();
 
                 found = candidate_instruction_lists
                     .iter()
-                    .find(|i| {
-                        barcode_matches_damaged(
-                            &damaged_barcode,
-                            &print_barcode(i, damaged_barcode.len()),
-                        )
-                    })
+                    .find(|i| damaged_barcode.matches(&i.print(damaged_barcode.elements.len())))
                     .is_some();
 
                 if found {
