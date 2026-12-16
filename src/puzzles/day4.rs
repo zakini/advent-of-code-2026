@@ -57,6 +57,17 @@ fn barcode_matches_damaged(damaged: &DamagedBarcode, complete: &Barcode) -> bool
         })
 }
 
+fn print_barcode(instruction_list: &Barcode, length: usize) -> Barcode {
+    let repeats = (length as f64 / instruction_list.len() as f64).ceil() as usize;
+
+    instruction_list
+        .repeat(repeats)
+        .iter()
+        .take(length)
+        .copied()
+        .collect()
+}
+
 fn read_input(input_file_path: &str) -> Result<Vec<DamagedBarcode>, String> {
     let Ok(input_file) = File::open(input_file_path) else {
         return Err(format!("Failed to load input file from {input_file_path}"));
@@ -115,39 +126,35 @@ impl Solve for Day4 {
             PuzzlePart::Part2 => todo!(),
         }
 
-        let barcodes = read_input(input_file_path)?;
-
+        let damaged_barcodes = read_input(input_file_path)?;
         let mut total_instruction_count = 0;
-        for barcode in barcodes {
+
+        for damaged_barcode in damaged_barcodes {
             let mut found = false;
-            for length in 1..barcode.len() + 1 {
-                let repeats = (barcode.len() as f64 / length as f64).ceil() as usize;
+            for length in 1..damaged_barcode.len() + 1 {
                 let candidate_damaged_segment: DamagedBarcode =
-                    barcode.iter().take(length).copied().collect();
+                    damaged_barcode.iter().take(length).copied().collect();
                 let candidate_instruction_lists =
                     find_all_barcode_permutations(candidate_damaged_segment);
 
-                for instruction_list in candidate_instruction_lists {
-                    let printed_barcode = instruction_list
-                        .repeat(repeats)
-                        .iter()
-                        .take(barcode.len())
-                        .copied()
-                        .collect();
-                    if barcode_matches_damaged(&barcode, &printed_barcode) {
-                        total_instruction_count += length as i64;
-                        found = true;
-                        break;
-                    }
-                }
+                found = candidate_instruction_lists
+                    .iter()
+                    .find(|i| {
+                        barcode_matches_damaged(
+                            &damaged_barcode,
+                            &print_barcode(i, damaged_barcode.len()),
+                        )
+                    })
+                    .is_some();
 
                 if found {
+                    total_instruction_count += length as i64;
                     break;
                 }
             }
 
             if !found {
-                return Err("Failed to find instruction set for barcode".to_owned());
+                return Err("Failed to find valid instruction set for barcode".to_owned());
             }
         }
 
