@@ -1,6 +1,7 @@
 use std::{
     fs::File,
     io::{BufRead, BufReader},
+    vec,
 };
 
 use crate::{puzzle_input::PuzzlePart, solve::Solve};
@@ -31,13 +32,18 @@ impl TryFrom<&char> for BarcodeColour {
     }
 }
 
+#[derive(Clone)]
 struct Barcode {
     elements: Vec<BarcodeColour>,
 }
 
 impl Barcode {
+    fn len(&self) -> usize {
+        self.elements.len()
+    }
+
     fn print(&self, length: usize) -> Barcode {
-        let repeats = (length as f64 / self.elements.len() as f64).ceil() as usize;
+        let repeats = (length as f64 / self.len() as f64).ceil() as usize;
 
         Barcode::from(
             self.elements
@@ -56,17 +62,31 @@ impl From<Vec<BarcodeColour>> for Barcode {
     }
 }
 
+impl IntoIterator for Barcode {
+    type Item = BarcodeColour;
+    type IntoIter = vec::IntoIter<Self::Item>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.elements.into_iter()
+    }
+}
+
+#[derive(Clone)]
 struct DamagedBarcode {
     elements: Vec<Option<BarcodeColour>>,
 }
 
 impl DamagedBarcode {
+    fn len(&self) -> usize {
+        self.elements.len()
+    }
+
     fn matches(&self, other: &Barcode) -> bool {
-        self.elements.len() == other.elements.len()
+        self.len() == other.len()
             && self
-                .elements
-                .iter()
-                .zip(other.elements.iter())
+                .clone()
+                .into_iter()
+                .zip(other.clone())
                 .all(|(d, c)| match d {
                     Some(d_val) => d_val == c,
                     None => true,
@@ -76,7 +96,7 @@ impl DamagedBarcode {
     fn find_all_permutations(&self) -> Vec<Barcode> {
         let mut perms = vec![Barcode::from(vec![])];
 
-        for colour in self.elements.clone() {
+        for colour in self.clone().into_iter() {
             match colour {
                 Some(c) => {
                     perms = perms
@@ -135,6 +155,15 @@ impl TryFrom<&str> for DamagedBarcode {
     }
 }
 
+impl IntoIterator for DamagedBarcode {
+    type Item = Option<BarcodeColour>;
+    type IntoIter = vec::IntoIter<Self::Item>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.elements.into_iter()
+    }
+}
+
 fn read_input(input_file_path: &str) -> Result<Vec<DamagedBarcode>, String> {
     let Ok(input_file) = File::open(input_file_path) else {
         return Err(format!("Failed to load input file from {input_file_path}"));
@@ -162,20 +191,19 @@ impl Solve for Day4 {
 
         for damaged_barcode in damaged_barcodes {
             let mut found = false;
-            for length in 1..damaged_barcode.elements.len() + 1 {
+            for length in 1..damaged_barcode.len() + 1 {
                 let candidate_damaged_segment: DamagedBarcode = DamagedBarcode::from(
                     damaged_barcode
-                        .elements
-                        .iter()
+                        .clone()
+                        .into_iter()
                         .take(length)
-                        .copied()
                         .collect::<Vec<Option<BarcodeColour>>>(),
                 );
                 let candidate_instruction_lists = candidate_damaged_segment.find_all_permutations();
 
                 found = candidate_instruction_lists
                     .iter()
-                    .find(|i| damaged_barcode.matches(&i.print(damaged_barcode.elements.len())))
+                    .find(|i| damaged_barcode.matches(&i.print(damaged_barcode.len())))
                     .is_some();
 
                 if found {
