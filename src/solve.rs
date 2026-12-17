@@ -10,6 +10,7 @@ impl Solve for puzzle_input::PuzzleDay {
             puzzle_input::PuzzleDay::Day1 => Box::new(puzzles::day1::Day1 {}),
             puzzle_input::PuzzleDay::Day2 => Box::new(puzzles::day2::Day2 {}),
             puzzle_input::PuzzleDay::Day3 => Box::new(puzzles::day3::Day3 {}),
+            puzzle_input::PuzzleDay::Day4 => Box::new(puzzles::day4::Day4 {}),
         };
 
         day.solve(part, input_file_path)
