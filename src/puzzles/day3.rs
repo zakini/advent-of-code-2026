@@ -157,6 +157,7 @@ impl Solve for Day3 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::Path;
 
     #[test]
     fn it_calculates_answer_for_part_1_with_example_1_input_correctly() {
@@ -260,8 +261,13 @@ mod tests {
 
     #[test]
     fn it_calculates_an_answer_for_part_1_with_real_input() {
+        let input_file_path = "./data/day3/input.txt";
+        if !Path::new(input_file_path).exists() {
+            return;
+        }
+
         Day3 {}
-            .solve(PuzzlePart::Part1, "./data/day3/input.txt")
+            .solve(PuzzlePart::Part1, input_file_path)
             .expect("Failed to calculate solution");
     }
 
@@ -347,8 +353,13 @@ mod tests {
 
     #[test]
     fn it_calculates_an_answer_for_part_2_with_real_input() {
+        let input_file_path = "./data/day3/input.txt";
+        if !Path::new(input_file_path).exists() {
+            return;
+        }
+
         Day3 {}
-            .solve(PuzzlePart::Part2, "./data/day3/input.txt")
+            .solve(PuzzlePart::Part2, input_file_path)
             .expect("Failed to calculate solution");
     }
 }
