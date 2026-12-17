@@ -61,22 +61,32 @@ impl str::FromStr for PuzzlePart {
     }
 }
 
-fn usage(args: &[String]) -> String {
-    format!("{} day input_file", args[0])
+fn usage(args: &[String], msg: Option<String>) -> String {
+    let mut str = String::new();
+
+    if let Some(msg_val) = msg {
+        str = format!("{msg_val} | ");
+    }
+
+    format!("{str}Usage: {} day-part (e.g. day1-1) input_file", args[0])
 }
 
 pub fn parse(args: &[String]) -> Result<(PuzzleDay, PuzzlePart, &str), String> {
     if args.len() < 3 {
-        return Err(usage(args));
+        return Err(usage(args, None));
     }
 
     let day_part: Vec<&str> = args[1].split("-").collect();
     if day_part.len() != 2 {
-        return Err(usage(args));
+        return Err(usage(args, Some(String::from("Invalid day/part"))));
     }
 
-    let day = day_part[0].parse::<PuzzleDay>()?;
-    let part = day_part[1].parse::<PuzzlePart>()?;
+    let day = day_part[0]
+        .parse::<PuzzleDay>()
+        .map_err(|e| usage(args, Some(e)))?;
+    let part = day_part[1]
+        .parse::<PuzzlePart>()
+        .map_err(|e| usage(args, Some(e)))?;
     let input_file = args[2].as_str();
 
     Ok((day, part, input_file))
