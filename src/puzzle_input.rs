@@ -15,7 +15,7 @@ impl fmt::Display for PuzzleDay {
             PuzzleDay::Day2 => "day 2",
             PuzzleDay::Day3 => "day 3",
             PuzzleDay::Day4 => "day 4",
-            PuzzleDay::Day5 => "day 4",
+            PuzzleDay::Day5 => "day 5",
         };
         write!(f, "{}", self_string)
     }
