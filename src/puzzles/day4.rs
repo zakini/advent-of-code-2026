@@ -1,6 +1,7 @@
 use std::{
     fs::File,
     io::{BufRead, BufReader, Read},
+    str::FromStr,
     vec,
 };
 
@@ -81,13 +82,13 @@ impl From<Vec<Option<BarcodeColour>>> for DamagedBarcode {
     }
 }
 
-impl TryFrom<&str> for DamagedBarcode {
-    type Error = String;
+impl FromStr for DamagedBarcode {
+    type Err = String;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
         let mut elements = Vec::new();
 
-        for character in value.chars() {
+        for character in s.chars() {
             let colour = match BarcodeColour::try_from(&character) {
                 Ok(c) => Some(c),
                 Err(_) if character == '?' => None,
@@ -116,7 +117,7 @@ fn read_input_as_lines(input_file_path: &str) -> Result<Vec<DamagedBarcode>, Str
 
     let mut barcodes = Vec::new();
     for line in BufReader::new(input_file).lines().map_while(Result::ok) {
-        barcodes.push(DamagedBarcode::try_from(line.as_str())?);
+        barcodes.push(line.parse()?);
     }
 
     Ok(barcodes)
@@ -134,7 +135,7 @@ fn read_input_as_string(input_file_path: &str) -> Result<Vec<DamagedBarcode>, St
 
     contents.retain(|c| !c.is_whitespace());
 
-    Ok(vec![DamagedBarcode::try_from(contents.as_str())?])
+    Ok(vec![contents.parse()?])
 }
 
 pub struct Day4;
