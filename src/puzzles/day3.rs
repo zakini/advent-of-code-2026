@@ -1,10 +1,9 @@
-use std::{
-    fs::File,
-    io::{BufRead, BufReader},
-    ops::Add,
-};
+use std::ops::Add;
 
-use crate::{puzzle_input::PuzzlePart, solve::Solve};
+use crate::{
+    puzzle_input::{PuzzlePart, read_to_lines},
+    solve::Solve,
+};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ForestSpace {
@@ -69,14 +68,10 @@ impl Box2d {
 type Forest = Vec<Vec<ForestSpace>>;
 
 fn read_input(input_file_path: &str) -> Result<(Forest, Box2d), String> {
-    let Ok(input_file) = File::open(input_file_path) else {
-        return Err(format!("Failed to load input file from {input_file_path}"));
-    };
-
     let mut forest = Vec::new();
     let mut x_bound = 0;
     let mut y_bound = 0;
-    for line in BufReader::new(input_file).lines().map_while(Result::ok) {
+    for line in read_to_lines(input_file_path)?.map_while(Result::ok) {
         y_bound += 1;
 
         let mut vec_results = Vec::new();

@@ -1,4 +1,9 @@
-use std::{fmt, str};
+use std::{
+    fmt,
+    fs::File,
+    io::{BufRead, BufReader, Lines},
+    str,
+};
 
 pub enum PuzzleDay {
     Day1,
@@ -93,4 +98,12 @@ pub fn parse(args: &[String]) -> Result<(PuzzleDay, PuzzlePart, &str), String> {
     let input_file = args[2].as_str();
 
     Ok((day, part, input_file))
+}
+
+pub fn read_to_lines(input_file_path: &str) -> Result<Lines<BufReader<File>>, String> {
+    let Ok(input_file) = File::open(input_file_path) else {
+        return Err(format!("Failed to load input file from {input_file_path}"));
+    };
+
+    Ok(BufReader::new(input_file).lines())
 }
