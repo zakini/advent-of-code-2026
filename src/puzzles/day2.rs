@@ -1,4 +1,4 @@
-use std::{fs::File, io::Read};
+use std::fs::{self};
 
 use crate::{puzzle_input::PuzzlePart, solve::Solve};
 
@@ -56,12 +56,7 @@ impl TryFrom<&char> for Waypoint {
 }
 
 fn read_input(input_file_path: &str) -> Result<Vec<Waypoint>, String> {
-    let Ok(mut input_file) = File::open(input_file_path) else {
-        return Err(format!("Failed to load input file from {input_file_path}"));
-    };
-
-    let mut input = String::new();
-    let Ok(_) = input_file.read_to_string(&mut input) else {
+    let Ok(mut input) = fs::read_to_string(input_file_path) else {
         return Err(format!("Failed to load input file from {input_file_path}"));
     };
 
