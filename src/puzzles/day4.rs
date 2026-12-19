@@ -150,7 +150,7 @@ impl Solve for Day4 {
 
         for damaged_barcode in damaged_barcodes {
             let mut found = false;
-            for length in 1..damaged_barcode.len() + 1 {
+            for length in 1..=damaged_barcode.len() {
                 let candidate_damaged_segment: DamagedBarcode = DamagedBarcode::from(
                     damaged_barcode
                         .clone()
