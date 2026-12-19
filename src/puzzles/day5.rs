@@ -163,17 +163,45 @@ fn permute(buttons: &Vec<MicrowaveButton>) -> Vec<Vec<MicrowaveButton>> {
     permutations
 }
 
-pub struct Day5;
+fn mash_buttons(
+    buttons: &Vec<MicrowaveButton>,
+    frontier_times: &HashSet<i64>,
+) -> Option<HashSet<i64>> {
+    let mut new_frontier_times = HashSet::new();
 
-impl Solve for Day5 {
-    fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
-        match part {
-            PuzzlePart::Part1 => (),
-            PuzzlePart::Part2 => todo!(),
+    if frontier_times.is_empty() {
+        for button in buttons {
+            new_frontier_times.insert(button.press(None));
         }
 
-        let buttons = read_input(input_file_path)?;
+        return Some(new_frontier_times);
+    }
 
+    for time in frontier_times {
+        if *time > 9999 {
+            continue;
+        }
+
+        for button in buttons {
+            let new_time = button.press(Some(*time));
+            if new_time > 9999 {
+                continue;
+            }
+            new_frontier_times.insert(new_time);
+        }
+    }
+
+    if new_frontier_times.is_empty() {
+        None
+    } else {
+        Some(new_frontier_times)
+    }
+}
+
+pub struct Day5;
+
+impl Day5 {
+    fn solve_part_1(buttons: Vec<MicrowaveButton>) -> Result<i64, String> {
         let button_sets: Vec<Vec<MicrowaveButton>> =
             (1..=3).flat_map(|i| find_sets(&buttons, i)).collect();
         let button_sequences: Vec<Vec<MicrowaveButton>> =
@@ -187,6 +215,32 @@ impl Solve for Day5 {
         let unique_times: HashSet<i64> = HashSet::from_iter(all_times.iter().copied());
 
         Ok(unique_times.iter().sum())
+    }
+
+    fn solve_part_2(buttons: Vec<MicrowaveButton>) -> Result<i64, String> {
+        let mut times = HashSet::new();
+        let mut frontier_times = HashSet::from([0]);
+
+        while !frontier_times.is_empty() {
+            let Some(new_times) = mash_buttons(&buttons, &frontier_times) else {
+                break;
+            };
+            frontier_times = new_times.difference(&times).copied().collect();
+            times.extend(new_times);
+        }
+
+        Ok(times.iter().sum())
+    }
+}
+
+impl Solve for Day5 {
+    fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
+        let buttons = read_input(input_file_path)?;
+
+        match part {
+            PuzzlePart::Part1 => Self::solve_part_1(buttons),
+            PuzzlePart::Part2 => Self::solve_part_2(buttons),
+        }
     }
 }
 
@@ -214,6 +268,28 @@ mod tests {
 
         Day5 {}
             .solve(PuzzlePart::Part1, input_file_path)
+            .expect("Failed to calculate solution");
+    }
+
+    #[test]
+    fn it_calculates_answer_for_part_2_with_example_input_correctly() {
+        assert_eq!(
+            Day5 {}
+                .solve(PuzzlePart::Part2, "./data/day5/example.txt")
+                .expect("Failed to calculate solution"),
+            35332647
+        );
+    }
+
+    #[test]
+    fn it_calculates_an_answer_for_part_2_with_real_input() {
+        let input_file_path = "./data/day5/input.txt";
+        if !Path::new(input_file_path).exists() {
+            return;
+        }
+
+        Day5 {}
+            .solve(PuzzlePart::Part2, input_file_path)
             .expect("Failed to calculate solution");
     }
 }
