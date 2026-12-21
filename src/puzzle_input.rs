@@ -11,6 +11,7 @@ pub enum PuzzleDay {
     Day3,
     Day4,
     Day5,
+    Day6,
 }
 
 impl fmt::Display for PuzzleDay {
@@ -21,6 +22,7 @@ impl fmt::Display for PuzzleDay {
             PuzzleDay::Day3 => "day 3",
             PuzzleDay::Day4 => "day 4",
             PuzzleDay::Day5 => "day 5",
+            PuzzleDay::Day6 => "day 6",
         };
         write!(f, "{}", self_string)
     }
@@ -36,6 +38,7 @@ impl str::FromStr for PuzzleDay {
             "day3" => Ok(PuzzleDay::Day3),
             "day4" => Ok(PuzzleDay::Day4),
             "day5" => Ok(PuzzleDay::Day5),
+            "day6" => Ok(PuzzleDay::Day6),
             _ => Err(String::from("Invalid day")),
         }
     }
