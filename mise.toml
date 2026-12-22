@@ -1,7 +1,7 @@
 #:schema https://mise.jdx.dev/schema/mise.json
 
 [tools]
-"cargo:samply" = "0.13.1"
+"cargo:samply" = { version = "0.13.1", lazy = true, lazy_bins = ["samply"]}
 rust = "stable"
 
 [tasks.solve]
