@@ -122,11 +122,15 @@ impl Solve for Day6 {
                         .min()
                         .unwrap_or_else(|| panic!("Light ID {next_id} has no neighbours"));
                     light_distances.insert(next_id, *shortest_distance_here + 1);
-                    next_frontier.extend(next_neighbours);
+
+                    next_frontier.extend(
+                        next_neighbours
+                            .iter()
+                            .filter(|n| !light_distances.contains_key(n)),
+                    );
                 }
 
-                let visited_lights = HashSet::from_iter(light_distances.keys().copied());
-                frontier_lights = next_frontier.difference(&visited_lights).copied().collect();
+                frontier_lights = next_frontier;
             }
 
             let eccentricity = light_distances
