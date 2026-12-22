@@ -3,10 +3,8 @@ use crate::{
     solve::Solve,
 };
 use regex::regex;
-use std::{
-    collections::{HashMap, HashSet},
-    str::FromStr,
-};
+use rustc_hash::{FxHashMap as HashMap, FxHashSet as HashSet};
+use std::str::FromStr;
 
 struct Light {
     id: i64,
@@ -68,7 +66,7 @@ fn read_input(input_file_path: &str) -> Result<Vec<Light>, String> {
 }
 
 fn build_light_graph(lights: Vec<Light>) -> HashMap<i64, HashSet<i64>> {
-    lights.iter().fold(HashMap::new(), |mut acc, l| {
+    lights.iter().fold(HashMap::default(), |mut acc, l| {
         acc.entry(l.id)
             .and_modify(|l_neighbours| {
                 l_neighbours.extend(l.neighbours.clone());
@@ -80,7 +78,7 @@ fn build_light_graph(lights: Vec<Light>) -> HashMap<i64, HashSet<i64>> {
                 .and_modify(|n_neighbours| {
                     n_neighbours.insert(l.id);
                 })
-                .or_insert([l.id].into());
+                .or_insert(HashSet::from_iter([l.id]));
         }
 
         acc
@@ -99,7 +97,7 @@ impl Solve for Day6 {
         let lights = read_input(input_file_path)?;
         let light_graph = build_light_graph(lights);
 
-        let mut light_eccentricities: HashMap<i64, i64> = HashMap::new();
+        let mut light_eccentricities: HashMap<i64, i64> = HashMap::default();
         // HACK Rust's formatters for CodeLLDB break when an iterator is created for a
         // HashMap/HashSet that contains a nested HashSet/HashMap. Iterating over a copy of the keys
         // of this HashMap gets around that
@@ -107,12 +105,12 @@ impl Solve for Day6 {
             let neighbours = light_graph
                 .get(&id)
                 .unwrap_or_else(|| panic!("Failed to find light ID {id}"));
-            let mut light_distances: HashMap<i64, i64> = HashMap::new();
+            let mut light_distances: HashMap<i64, i64> = HashMap::default();
             light_distances.insert(id, 0_i64);
             let mut frontier_lights: HashSet<i64> = neighbours.clone();
 
             while !frontier_lights.is_empty() {
-                let mut next_frontier = HashSet::new();
+                let mut next_frontier = HashSet::default();
 
                 for next_id in frontier_lights {
                     let next_neighbours = light_graph
