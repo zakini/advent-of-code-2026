@@ -1,4 +1,4 @@
-use std::{collections::HashSet, fs, str::FromStr};
+use std::{collections::HashSet, fmt::Display, fs, str::FromStr};
 
 use regex::regex;
 
@@ -50,7 +50,7 @@ impl MicrowaveButton {
                 }
             }
         }
-        .expect("Failed to apply {self} to {current_state}")
+        .unwrap_or_else(|_| panic!("Failed to apply {self} to {current_state}"))
     }
 }
 
@@ -75,7 +75,10 @@ impl FromStr for MicrowaveButton {
         }
 
         if let Some(v) = captures.name("v") {
-            let value = v.as_str().parse().expect("Failed to parse value of {s}");
+            let value = v
+                .as_str()
+                .parse()
+                .unwrap_or_else(|_| panic!("Failed to parse value of {s}"));
 
             if value > 9 {
                 return Err(format!("Value in {s} is more than one digit"));
@@ -97,14 +100,27 @@ impl FromStr for MicrowaveButton {
             return Ok(MicrowaveButton::Replace(
                 r1.as_str()
                     .parse()
-                    .expect("Failed to parse first value of {s}"),
+                    .unwrap_or_else(|_| panic!("Failed to parse value of {s}")),
                 r2.as_str()
                     .parse()
-                    .expect("Failed to parse second value fo {s}"),
+                    .unwrap_or_else(|_| panic!("Failed to parse value of {s}")),
             ));
         }
 
         panic!("Failed to parse {s} into a microwave button");
+    }
+}
+
+impl Display for MicrowaveButton {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Append(v) => write!(f, "[{v}]"),
+            Self::Multiply(v) => write!(f, "[*{v}]"),
+            Self::Divide(v) => write!(f, "[/{v}]"),
+            Self::Replace(a, b) => write!(f, "[{a}->{b}]"),
+            Self::Octal => write!(f, "[oct]"),
+            Self::Backspace => write!(f, "[bksp]"),
+        }
     }
 }
 

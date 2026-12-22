@@ -1,4 +1,9 @@
-use std::{fmt, str};
+use std::{
+    fmt,
+    fs::File,
+    io::{BufRead, BufReader, Lines},
+    str,
+};
 
 pub enum PuzzleDay {
     Day1,
@@ -6,6 +11,7 @@ pub enum PuzzleDay {
     Day3,
     Day4,
     Day5,
+    Day6,
 }
 
 impl fmt::Display for PuzzleDay {
@@ -15,7 +21,8 @@ impl fmt::Display for PuzzleDay {
             PuzzleDay::Day2 => "day 2",
             PuzzleDay::Day3 => "day 3",
             PuzzleDay::Day4 => "day 4",
-            PuzzleDay::Day5 => "day 4",
+            PuzzleDay::Day5 => "day 5",
+            PuzzleDay::Day6 => "day 6",
         };
         write!(f, "{}", self_string)
     }
@@ -31,6 +38,7 @@ impl str::FromStr for PuzzleDay {
             "day3" => Ok(PuzzleDay::Day3),
             "day4" => Ok(PuzzleDay::Day4),
             "day5" => Ok(PuzzleDay::Day5),
+            "day6" => Ok(PuzzleDay::Day6),
             _ => Err(String::from("Invalid day")),
         }
     }
@@ -93,4 +101,12 @@ pub fn parse(args: &[String]) -> Result<(PuzzleDay, PuzzlePart, &str), String> {
     let input_file = args[2].as_str();
 
     Ok((day, part, input_file))
+}
+
+pub fn read_to_lines(input_file_path: &str) -> Result<Lines<BufReader<File>>, String> {
+    let Ok(input_file) = File::open(input_file_path) else {
+        return Err(format!("Failed to load input file from {input_file_path}"));
+    };
+
+    Ok(BufReader::new(input_file).lines())
 }

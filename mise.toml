@@ -1,6 +1,7 @@
 #:schema https://mise.jdx.dev/schema/mise.json
 
 [tools]
+"cargo:samply" = "0.13.1"
 rust = "stable"
 
 [tasks.solve]
@@ -14,6 +15,21 @@ run = "cargo run ${usage_day_part?} ${usage_input_file?}"
 [tasks.test]
 description = "Test all solutions against example inputs"
 run = "cargo test"
+
+[tasks.profile]
+description = "Profile the app"
+usage = '''
+arg "<day_part>" help="Which day and part to solve"
+arg "<input_file>" help="The input file to use"
+'''
+run = '''
+mkdir -p .profiles
+cargo build --profile profiling
+samply record \
+    --output ".profiles/profile-$(date -u +%Y-%m-%d-%H-%M-%S).json.gz" \
+    ./target/profiling/advent-of-code-2026 \
+    ${usage_day_part?} ${usage_input_file?}
+'''
 
 [tasks.check-fmt]
 description = "Check formatting"

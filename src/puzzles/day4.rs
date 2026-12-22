@@ -1,11 +1,9 @@
-use std::{
-    fs::File,
-    io::{BufRead, BufReader, Read},
-    str::FromStr,
-    vec,
-};
+use std::{fs::File, io::Read, str::FromStr, vec};
 
-use crate::{puzzle_input::PuzzlePart, solve::Solve};
+use crate::{
+    puzzle_input::{PuzzlePart, read_to_lines},
+    solve::Solve,
+};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum BarcodeColour {
@@ -111,12 +109,8 @@ impl IntoIterator for DamagedBarcode {
 }
 
 fn read_input_as_lines(input_file_path: &str) -> Result<Vec<DamagedBarcode>, String> {
-    let Ok(input_file) = File::open(input_file_path) else {
-        return Err(format!("Failed to load input file from {input_file_path}"));
-    };
-
     let mut barcodes = Vec::new();
-    for line in BufReader::new(input_file).lines().map_while(Result::ok) {
+    for line in read_to_lines(input_file_path)?.map_while(Result::ok) {
         barcodes.push(line.parse()?);
     }
 

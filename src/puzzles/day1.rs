@@ -1,29 +1,18 @@
-use std::{
-    collections::HashMap,
-    fs::File,
-    io::{BufRead, BufReader, Lines},
+use std::collections::HashMap;
+
+use crate::{
+    puzzle_input::{PuzzlePart, read_to_lines},
+    solve::Solve,
 };
-
-use crate::{puzzle_input::PuzzlePart, solve::Solve};
-
-fn read_input(input_file_path: &str) -> Result<Lines<BufReader<File>>, String> {
-    let Ok(input_file) = File::open(input_file_path) else {
-        return Err(format!("Failed to load input file from {input_file_path}"));
-    };
-
-    Ok(BufReader::new(input_file).lines())
-}
 
 pub struct Day1 {}
 
 impl Solve for Day1 {
     fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
-        let lines = read_input(input_file_path)?;
-
         let mut id_counts: HashMap<i64, i64> = HashMap::new();
 
         let mut line_number = 0;
-        for line in lines.map_while(Result::ok) {
+        for line in read_to_lines(input_file_path)?.map_while(Result::ok) {
             line_number += 1;
 
             let Ok(num) = line.parse::<i64>() else {
