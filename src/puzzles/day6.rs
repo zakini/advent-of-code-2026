@@ -51,7 +51,7 @@ impl FromStr for Light {
                     })
                     .collect::<Vec<i64>>();
 
-                HashSet::from_iter(lights.iter().cloned())
+                HashSet::from_iter(lights.iter().copied())
             }
             None => return Err(format!("Failed to parse {s} into a light")),
         };
