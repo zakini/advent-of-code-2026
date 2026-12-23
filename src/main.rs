@@ -1,6 +1,7 @@
 mod puzzle_input;
 mod puzzles;
 mod solve;
+mod vector2d;
 
 use solve::Solve;
 use std::{env, error::Error};
