@@ -1,6 +1,9 @@
-use std::ops::Add;
+use std::{
+    fmt::Display,
+    ops::{Add, Div, Mul, Sub},
+};
 
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub struct Vector2d {
     pub x: i64,
     pub y: i64,
@@ -16,11 +19,41 @@ impl Vector2d {
     }
 }
 
+impl Display for Vector2d {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{},{}", self.x, self.y)
+    }
+}
+
 impl Add<Vector2d> for Vector2d {
     type Output = Self;
 
     fn add(self, rhs: Vector2d) -> Self::Output {
         Self::new(self.x + rhs.x, self.y + rhs.y)
+    }
+}
+
+impl Sub<Vector2d> for Vector2d {
+    type Output = Self;
+
+    fn sub(self, rhs: Vector2d) -> Self::Output {
+        Self::new(self.x - rhs.x, self.y - rhs.y)
+    }
+}
+
+impl Mul<i64> for Vector2d {
+    type Output = Self;
+
+    fn mul(self, rhs: i64) -> Self::Output {
+        Self::new(self.x * rhs, self.y * rhs)
+    }
+}
+
+impl Div<i64> for Vector2d {
+    type Output = Self;
+
+    fn div(self, rhs: i64) -> Self::Output {
+        Self::new(self.x / rhs, self.y / rhs)
     }
 }
 
