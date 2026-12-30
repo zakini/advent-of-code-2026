@@ -84,11 +84,11 @@ fn calculate_distance_travelled_for_program(program: &Vec<Waypoint>) -> Result<i
 pub struct Day2 {}
 
 impl Day2 {
-    fn solve_part_1(program: &[Waypoint]) -> Result<i64, String> {
-        calculate_distance_travelled_for_program(&program.to_vec())
+    fn solve_part_1(program: &[Waypoint]) -> Result<String, String> {
+        calculate_distance_travelled_for_program(&program.to_vec()).map(|v| v.to_string())
     }
 
-    fn solve_part_2(program: &[Waypoint]) -> Result<i64, String> {
+    fn solve_part_2(program: &[Waypoint]) -> Result<String, String> {
         let mut optimal_program: Vec<Waypoint> = program.to_vec();
         // This is the optimal order of waypoints to maximise distance travelled
         optimal_program.sort_by_key(|w| match w {
@@ -100,12 +100,12 @@ impl Day2 {
             Waypoint::Orange => 5,
         });
 
-        calculate_distance_travelled_for_program(&optimal_program)
+        calculate_distance_travelled_for_program(&optimal_program).map(|v| v.to_string())
     }
 }
 
 impl Solve for Day2 {
-    fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
+    fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<String, String> {
         let program = read_input(input_file_path)?;
 
         match part {
@@ -126,7 +126,7 @@ mod tests {
             Day2 {}
                 .solve(PuzzlePart::Part1, "./data/day2/part1/example1.txt")
                 .expect("Failed to calculate solution"),
-            16
+            "16"
         );
     }
 
@@ -136,7 +136,7 @@ mod tests {
             Day2 {}
                 .solve(PuzzlePart::Part1, "./data/day2/part1/example2.txt")
                 .expect("Failed to calculate solution"),
-            11
+            "11"
         );
     }
 
@@ -146,7 +146,7 @@ mod tests {
             Day2 {}
                 .solve(PuzzlePart::Part1, "./data/day2/part1/example3.txt")
                 .expect("Failed to calculate solution"),
-            30
+            "30"
         );
     }
 
@@ -156,7 +156,7 @@ mod tests {
             Day2 {}
                 .solve(PuzzlePart::Part1, "./data/day2/part1/example4.txt")
                 .expect("Failed to calculate solution"),
-            35
+            "35"
         );
     }
 
@@ -178,7 +178,7 @@ mod tests {
             Day2 {}
                 .solve(PuzzlePart::Part2, "./data/day2/part2/example1.txt")
                 .expect("Failed to calculate solution"),
-            32
+            "32"
         );
     }
 
@@ -188,7 +188,7 @@ mod tests {
             Day2 {}
                 .solve(PuzzlePart::Part2, "./data/day2/part2/example2.txt")
                 .expect("Failed to calculate solution"),
-            33
+            "33"
         );
     }
 
@@ -198,7 +198,7 @@ mod tests {
             Day2 {}
                 .solve(PuzzlePart::Part2, "./data/day2/part2/example3.txt")
                 .expect("Failed to calculate solution"),
-            55
+            "55"
         );
     }
 
@@ -208,7 +208,7 @@ mod tests {
             Day2 {}
                 .solve(PuzzlePart::Part2, "./data/day2/part2/example4.txt")
                 .expect("Failed to calculate solution"),
-            103
+            "103"
         );
     }
 

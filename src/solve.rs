@@ -1,11 +1,19 @@
 use crate::{puzzle_input, puzzles};
 
 pub trait Solve {
-    fn solve(&self, part: puzzle_input::PuzzlePart, input_file_path: &str) -> Result<i64, String>;
+    fn solve(
+        &self,
+        part: puzzle_input::PuzzlePart,
+        input_file_path: &str,
+    ) -> Result<String, String>;
 }
 
 impl Solve for puzzle_input::PuzzleDay {
-    fn solve(&self, part: puzzle_input::PuzzlePart, input_file_path: &str) -> Result<i64, String> {
+    fn solve(
+        &self,
+        part: puzzle_input::PuzzlePart,
+        input_file_path: &str,
+    ) -> Result<String, String> {
         let day: Box<dyn Solve> = match self {
             puzzle_input::PuzzleDay::Day1 => Box::new(puzzles::day1::Day1 {}),
             puzzle_input::PuzzleDay::Day2 => Box::new(puzzles::day2::Day2 {}),

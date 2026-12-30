@@ -55,7 +55,7 @@ fn read_input(input_file_path: &str) -> Result<(Forest, Box2d), String> {
 pub struct Day3 {}
 
 impl Solve for Day3 {
-    fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
+    fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<String, String> {
         let (forest, bounds) = read_input(input_file_path)?;
         let mut box_count = 0;
 
@@ -102,7 +102,7 @@ impl Solve for Day3 {
             }
         }
 
-        Ok(box_count as i64)
+        Ok(box_count.to_string())
     }
 }
 
@@ -117,7 +117,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part1, "./data/day3/part1/example1.txt")
                 .expect("Failed to calculate solution"),
-            1
+            "1"
         );
     }
 
@@ -127,7 +127,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part1, "./data/day3/part1/example2.txt")
                 .expect("Failed to calculate solution"),
-            1
+            "1"
         );
     }
 
@@ -137,7 +137,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part1, "./data/day3/part1/example3.txt")
                 .expect("Failed to calculate solution"),
-            1
+            "1"
         );
     }
 
@@ -147,7 +147,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part1, "./data/day3/part1/example4.txt")
                 .expect("Failed to calculate solution"),
-            1
+            "1"
         );
     }
 
@@ -157,7 +157,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part1, "./data/day3/part1/example5.txt")
                 .expect("Failed to calculate solution"),
-            2
+            "2"
         );
     }
 
@@ -167,7 +167,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part1, "./data/day3/part1/example6.txt")
                 .expect("Failed to calculate solution"),
-            2
+            "2"
         );
     }
 
@@ -177,7 +177,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part1, "./data/day3/part1/example7.txt")
                 .expect("Failed to calculate solution"),
-            2
+            "2"
         );
     }
 
@@ -187,7 +187,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part1, "./data/day3/part1/example8.txt")
                 .expect("Failed to calculate solution"),
-            2
+            "2"
         );
     }
 
@@ -197,7 +197,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part1, "./data/day3/part1/example9.txt")
                 .expect("Failed to calculate solution"),
-            5
+            "5"
         );
     }
 
@@ -207,7 +207,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part1, "./data/day3/part1/example10.txt")
                 .expect("Failed to calculate solution"),
-            30
+            "30"
         );
     }
 
@@ -229,7 +229,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part1, "./data/day3/part2/example1.txt")
                 .expect("Failed to calculate solution"),
-            1
+            "1"
         );
     }
 
@@ -239,7 +239,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part2, "./data/day3/part2/example2.txt")
                 .expect("Failed to calculate solution"),
-            1
+            "1"
         );
     }
 
@@ -249,7 +249,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part2, "./data/day3/part2/example3.txt")
                 .expect("Failed to calculate solution"),
-            1
+            "1"
         );
     }
 
@@ -259,7 +259,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part2, "./data/day3/part2/example4.txt")
                 .expect("Failed to calculate solution"),
-            1
+            "1"
         );
     }
 
@@ -269,7 +269,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part2, "./data/day3/part2/example5.txt")
                 .expect("Failed to calculate solution"),
-            6
+            "6"
         );
     }
 
@@ -279,7 +279,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part2, "./data/day3/part2/example6.txt")
                 .expect("Failed to calculate solution"),
-            6
+            "6"
         );
     }
 
@@ -289,7 +289,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part2, "./data/day3/part2/example7.txt")
                 .expect("Failed to calculate solution"),
-            5
+            "5"
         );
     }
 
@@ -299,7 +299,7 @@ mod tests {
             Day3 {}
                 .solve(PuzzlePart::Part2, "./data/day3/part2/example8.txt")
                 .expect("Failed to calculate solution"),
-            196
+            "196"
         );
     }
 

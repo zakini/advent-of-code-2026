@@ -8,7 +8,7 @@ use crate::{
 pub struct Day1 {}
 
 impl Solve for Day1 {
-    fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
+    fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<String, String> {
         let mut id_counts: HashMap<i64, i64> = HashMap::new();
 
         let mut line_number = 0;
@@ -32,7 +32,12 @@ impl Solve for Day1 {
         }
 
         let most_common_keys: Vec<i64> = key_value_pairs.iter().copied().map(|(k, _)| k).collect();
-        Ok(most_common_keys.iter().take(3).copied().product::<i64>())
+        Ok(most_common_keys
+            .iter()
+            .take(3)
+            .copied()
+            .product::<i64>()
+            .to_string())
     }
 }
 
@@ -47,7 +52,7 @@ mod tests {
             Day1 {}
                 .solve(PuzzlePart::Part1, "./data/day1/example.txt")
                 .expect("Failed to calculate solution"),
-            186276
+            "186276"
         );
     }
 
@@ -69,7 +74,7 @@ mod tests {
             Day1 {}
                 .solve(PuzzlePart::Part2, "./data/day1/example.txt")
                 .expect("Failed to calculate solution"),
-            193050
+            "193050"
         );
     }
 
