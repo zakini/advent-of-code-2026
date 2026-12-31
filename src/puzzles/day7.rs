@@ -14,7 +14,7 @@ enum ResolvedPosition {
     Absolute(Vector2d),
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 enum Position {
     Absolute(ResolvedPosition),
     Relative(String, Vector2d),
@@ -80,39 +80,44 @@ impl FromStr for Position {
 fn read_input(input_file_path: &str) -> Result<HashMap<String, Position>, String> {
     let re = regex!(r"^([A-Z]+)");
 
-    let mut instructions = HashMap::default();
+    let mut positions = HashMap::default();
     for line in read_to_lines(input_file_path)?.map_while(Result::ok) {
         let Some(captures) = re.captures(&line) else {
-            return Err(format!("Failed to parse {line} into an instruction"));
+            return Err(format!("Failed to parse {line} into an position"));
         };
 
-        instructions.insert(
+        positions.insert(
             captures[1].to_owned(),
             line.parse()
-                .unwrap_or_else(|_| panic!("Failed to parse {line} into an instruction")),
+                .unwrap_or_else(|_| panic!("Failed to parse {line} into an position")),
         );
     }
 
-    Ok(instructions)
+    Ok(positions)
 }
 
-fn resolve_position(instructions: &HashMap<String, Position>, target: &str) -> ResolvedPosition {
-    let position = instructions
+fn resolve_position(positions: &mut HashMap<String, Position>, target: &str) -> ResolvedPosition {
+    let position = positions
         .get(target)
-        .unwrap_or_else(|| panic!("Failed to find location ID {target}"));
-    match position {
-        Position::Absolute(p) => *p,
+        .unwrap_or_else(|| panic!("Failed to find location ID {target}"))
+        .clone();
+    let resolved = match position {
+        Position::Absolute(p) => p,
         Position::Relative(l, v) => {
-            let ResolvedPosition::Absolute(l_position) = resolve_position(instructions, l);
-            ResolvedPosition::Absolute(l_position + *v)
+            let ResolvedPosition::Absolute(l_position) = resolve_position(positions, &l);
+            ResolvedPosition::Absolute(l_position + v)
         }
         Position::Between(a, b) => {
-            let ResolvedPosition::Absolute(a_position) = resolve_position(instructions, a);
-            let ResolvedPosition::Absolute(b_position) = resolve_position(instructions, b);
+            let ResolvedPosition::Absolute(a_position) = resolve_position(positions, &a);
+            let ResolvedPosition::Absolute(b_position) = resolve_position(positions, &b);
 
             ResolvedPosition::Absolute(b_position + ((a_position - b_position) / 2))
         }
-    }
+    };
+
+    positions.insert(target.to_owned(), Position::Absolute(resolved));
+
+    resolved
 }
 
 pub struct Day7;
@@ -124,9 +129,9 @@ impl Solve for Day7 {
             PuzzlePart::Part2 => todo!(),
         }
 
-        let instructions = read_input(input_file_path)?;
+        let mut positions = read_input(input_file_path)?;
 
-        let ResolvedPosition::Absolute(shovel_position) = resolve_position(&instructions, "SHOVEL");
+        let ResolvedPosition::Absolute(shovel_position) = resolve_position(&mut positions, "SHOVEL");
 
         Ok(shovel_position.to_string())
     }
