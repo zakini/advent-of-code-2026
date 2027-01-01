@@ -1,7 +1,7 @@
 use std::str::FromStr;
 
 use regex::regex;
-use rustc_hash::FxHashMap as HashMap;
+use rustc_hash::{FxHashMap as HashMap, FxHashSet as HashSet};
 
 use crate::{
     puzzle_input::{PuzzlePart, read_to_lines},
@@ -9,7 +9,7 @@ use crate::{
     vector2d::Vector2d,
 };
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum ResolvedPosition {
     Absolute(Vector2d),
 }
@@ -77,7 +77,7 @@ impl FromStr for Position {
     }
 }
 
-fn read_input(input_file_path: &str) -> Result<HashMap<String, Position>, String> {
+fn read_input(input_file_path: &str) -> Result<HashMap<String, Vec<Position>>, String> {
     let re = regex!(r"^([A-Z]+)");
 
     let mut positions = HashMap::default();
@@ -86,38 +86,52 @@ fn read_input(input_file_path: &str) -> Result<HashMap<String, Position>, String
             return Err(format!("Failed to parse {line} into an position"));
         };
 
-        positions.insert(
-            captures[1].to_owned(),
-            line.parse()
-                .unwrap_or_else(|_| panic!("Failed to parse {line} into an position")),
-        );
+        positions
+            .entry(captures[1].to_owned())
+            .or_insert(Vec::new())
+            .push(
+                line.parse()
+                    .unwrap_or_else(|_| panic!("Failed to parse {line} into an position")),
+            );
     }
 
     Ok(positions)
 }
 
-fn resolve_position(positions: &mut HashMap<String, Position>, target: &str) -> ResolvedPosition {
-    let position = positions
+fn resolve_position(
+    positions: &mut HashMap<String, Vec<Position>>,
+    target: &str,
+) -> ResolvedPosition {
+    let target_positions = positions
         .get(target)
         .unwrap_or_else(|| panic!("Failed to find location ID {target}"))
         .clone();
-    let resolved = match position {
-        Position::Absolute(p) => p,
-        Position::Relative(l, v) => {
-            let ResolvedPosition::Absolute(l_position) = resolve_position(positions, &l);
-            ResolvedPosition::Absolute(l_position + v)
-        }
-        Position::Between(a, b) => {
-            let ResolvedPosition::Absolute(a_position) = resolve_position(positions, &a);
-            let ResolvedPosition::Absolute(b_position) = resolve_position(positions, &b);
+    let resolutions: HashSet<ResolvedPosition> = target_positions
+        .iter()
+        .map(|position| match position.clone() {
+            Position::Absolute(p) => p,
+            Position::Relative(l, v) => {
+                let ResolvedPosition::Absolute(l_position) = resolve_position(positions, &l);
+                ResolvedPosition::Absolute(l_position + v)
+            }
+            Position::Between(a, b) => {
+                let ResolvedPosition::Absolute(a_position) = resolve_position(positions, &a);
+                let ResolvedPosition::Absolute(b_position) = resolve_position(positions, &b);
 
-            ResolvedPosition::Absolute(b_position + ((a_position - b_position) / 2))
-        }
-    };
+                ResolvedPosition::Absolute(b_position + ((a_position - b_position) / 2))
+            }
+        })
+        .collect();
 
-    positions.insert(target.to_owned(), Position::Absolute(resolved));
+    if resolutions.len() != 1 {
+        panic!("Failed to resolve {target}");
+    }
 
-    resolved
+    let resolved = resolutions.iter().next().unwrap();
+
+    positions.insert(target.to_owned(), vec![Position::Absolute(*resolved)]);
+
+    *resolved
 }
 
 pub struct Day7;
@@ -131,7 +145,8 @@ impl Solve for Day7 {
 
         let mut positions = read_input(input_file_path)?;
 
-        let ResolvedPosition::Absolute(shovel_position) = resolve_position(&mut positions, "SHOVEL");
+        let ResolvedPosition::Absolute(shovel_position) =
+            resolve_position(&mut positions, "SHOVEL");
 
         Ok(shovel_position.to_string())
     }
