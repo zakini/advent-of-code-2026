@@ -217,7 +217,7 @@ fn mash_buttons(
 pub struct Day5;
 
 impl Day5 {
-    fn solve_part_1(buttons: Vec<MicrowaveButton>) -> Result<i64, String> {
+    fn solve_part_1(buttons: Vec<MicrowaveButton>) -> Result<String, String> {
         let button_sets: Vec<Vec<MicrowaveButton>> =
             (1..=3).flat_map(|i| find_sets(&buttons, i)).collect();
         let button_sequences: Vec<Vec<MicrowaveButton>> =
@@ -230,10 +230,10 @@ impl Day5 {
 
         let unique_times: HashSet<i64> = HashSet::from_iter(all_times.iter().copied());
 
-        Ok(unique_times.iter().sum())
+        Ok(unique_times.iter().sum::<i64>().to_string())
     }
 
-    fn solve_part_2(buttons: Vec<MicrowaveButton>) -> Result<i64, String> {
+    fn solve_part_2(buttons: Vec<MicrowaveButton>) -> Result<String, String> {
         let mut times = HashSet::new();
         let mut frontier_times = HashSet::from([0]);
 
@@ -245,12 +245,12 @@ impl Day5 {
             times.extend(new_times);
         }
 
-        Ok(times.iter().sum())
+        Ok(times.iter().sum::<i64>().to_string())
     }
 }
 
 impl Solve for Day5 {
-    fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
+    fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<String, String> {
         let buttons = read_input(input_file_path)?;
 
         match part {
@@ -271,7 +271,7 @@ mod tests {
             Day5 {}
                 .solve(PuzzlePart::Part1, "./data/day5/example.txt")
                 .expect("Failed to calculate solution"),
-            4268
+            "4268"
         );
     }
 
@@ -293,7 +293,7 @@ mod tests {
             Day5 {}
                 .solve(PuzzlePart::Part2, "./data/day5/example.txt")
                 .expect("Failed to calculate solution"),
-            35332647
+            "35332647"
         );
     }
 

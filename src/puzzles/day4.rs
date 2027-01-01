@@ -135,7 +135,7 @@ fn read_input_as_string(input_file_path: &str) -> Result<Vec<DamagedBarcode>, St
 pub struct Day4;
 
 impl Solve for Day4 {
-    fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
+    fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<String, String> {
         let damaged_barcodes = match part {
             PuzzlePart::Part1 => read_input_as_lines(input_file_path)?,
             PuzzlePart::Part2 => read_input_as_string(input_file_path)?,
@@ -166,7 +166,7 @@ impl Solve for Day4 {
             }
         }
 
-        Ok(total_instruction_count)
+        Ok(total_instruction_count.to_string())
     }
 }
 
@@ -181,7 +181,7 @@ mod tests {
             Day4 {}
                 .solve(PuzzlePart::Part1, "./data/day4/part1/example.txt")
                 .expect("Failed to calculate solution"),
-            16
+            "16"
         );
     }
 
@@ -203,7 +203,7 @@ mod tests {
             Day4 {}
                 .solve(PuzzlePart::Part2, "./data/day4/part2/example.txt")
                 .expect("Failed to calculate solution"),
-            16
+            "16"
         );
     }
 

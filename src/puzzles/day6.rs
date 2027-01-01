@@ -88,7 +88,7 @@ fn build_light_graph(lights: Vec<Light>) -> HashMap<i64, HashSet<i64>> {
 pub struct Day6;
 
 impl Solve for Day6 {
-    fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<i64, String> {
+    fn solve(&self, part: PuzzlePart, input_file_path: &str) -> Result<String, String> {
         match part {
             PuzzlePart::Part1 => (),
             PuzzlePart::Part2 => todo!(),
@@ -140,11 +140,12 @@ impl Solve for Day6 {
             light_eccentricities.insert(id, *eccentricity);
         }
 
-        Ok(*light_eccentricities
+        Ok(light_eccentricities
             .iter()
             .min_by(|(_, a_d), (_, b_d)| a_d.cmp(b_d))
             .map(|(id, _)| id)
-            .expect("Failed to calculate any eccentricities"))
+            .expect("Failed to calculate any eccentricities")
+            .to_string())
     }
 }
 
@@ -159,7 +160,7 @@ mod tests {
             Day6 {}
                 .solve(PuzzlePart::Part1, "./data/day6/example.txt")
                 .expect("Failed to calculate solution"),
-            6
+            "6"
         );
     }
 
